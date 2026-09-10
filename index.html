@@ -1,72 +1,1324 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DX3906 Station - Private Planet</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { overflow: hidden; background: #0a0a1a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    #canvas-container { width: 100vw; height: 100vh; }
-    #info-panel {
-      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
-      width: 90%; max-width: 500px; background: rgba(10, 10, 26, 0.95);
-      border: 1px solid rgba(74, 158, 255, 0.3); border-radius: 16px; padding: 30px;
-      color: #fff; z-index: 100; opacity: 0; transition: all 0.3s ease;
-      box-shadow: 0 0 30px rgba(74, 158, 255, 0.2);
-    }
-    #info-panel.active { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-    #info-panel .close-btn {
-      position: absolute; top: 15px; right: 15px; width: 32px; height: 32px;
-      border: none; background: rgba(255, 255, 255, 0.1); color: #fff;
-      border-radius: 50%; cursor: pointer; font-size: 18px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    #info-panel .close-btn:hover { background: rgba(255, 255, 255, 0.2); }
-    #info-panel .title { font-size: 24px; font-weight: bold; color: #4a9eff; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
-    #info-panel .title .icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: rgba(74, 158, 255, 0.2); border-radius: 8px; }
-    #info-panel .description { font-size: 14px; line-height: 1.8; color: rgba(255, 255, 255, 0.8); margin-bottom: 20px; }
-    #info-panel .links { display: flex; gap: 10px; flex-wrap: wrap; }
-    #info-panel .links a {
-      display: inline-block; padding: 8px 20px; background: rgba(74, 158, 255, 0.2);
-      color: #4a9eff; text-decoration: none; border-radius: 20px; font-size: 13px;
-      border: 1px solid rgba(74, 158, 255, 0.3); transition: all 0.3s ease;
-    }
-    #info-panel .links a:hover { background: rgba(74, 158, 255, 0.4); transform: translateY(-2px); }
-    #hud { position: fixed; top: 20px; left: 20px; color: rgba(255, 255, 255, 0.7); font-size: 12px; z-index: 50; }
-    #hud .station-name { font-size: 18px; font-weight: bold; color: #4a9eff; margin-bottom: 5px; }
-    #hud .coordinates { font-family: 'Courier New', monospace; opacity: 0.6; }
-    #loading-screen {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0a0a1a;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      z-index: 200; transition: opacity 0.5s ease;
-    }
-    #loading-screen.hidden { opacity: 0; pointer-events: none; }
-    #loading-screen .spinner { width: 50px; height: 50px; border: 2px solid rgba(74, 158, 255, 0.3); border-top-color: #4a9eff; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    #loading-screen .text { color: rgba(255, 255, 255, 0.7); font-size: 14px; }
-  </style>
-  <script type="module" crossorigin src="/dx3906-station-3d/assets/index-DJoycrxh.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dongxiong Liu · Academic Portfolio</title>
+<meta name="description" content="Dongxiong Liu (DX3906) — computational materials researcher. Research notes, essays, and learning journal.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%91%8B%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --serif:"Noto Serif SC",Georgia,"Songti SC","SimSun",serif;
+  --sans:"Noto Sans SC","Microsoft YaHei","PingFang SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;
+}
+html[data-theme="light"]{
+  --bg:#fdfdfc;--bg-soft:#f4f6f9;--bg-code:#f3f5f8;--bg-quote:#f4f6f9;
+  --text:#1f2328;--text-soft:#525960;--muted:#8b949e;
+  --line:#d1d9e0;--line-soft:#e6ebf0;
+  --link:#0969da;--link-hover:#0550ae;
+  --accent:#0969da;--gold:#9a6700;
+  --shadow:0 1px 3px rgba(27,31,36,.05),0 1px 2px rgba(27,31,36,.03);
+  --glow:radial-gradient(1200px 500px at 70% -10%,rgba(9,105,218,.06),transparent 60%);
+}
+html[data-theme="dark"]{
+  --bg:#0d1117;--bg-soft:#161b22;--bg-code:#161b22;--bg-quote:#131820;
+  --text:#e6edf3;--text-soft:#9da7b3;--muted:#768390;
+  --line:#30363d;--line-soft:#21262d;
+  --link:#4493f8;--link-hover:#79b8ff;
+  --accent:#4493f8;--gold:#d4a72c;
+  --shadow:0 1px 3px rgba(0,0,0,.4);
+  --glow:radial-gradient(1200px 500px at 70% -10%,rgba(68,147,248,.08),transparent 60%);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:var(--sans);font-weight:400;font-size:16px;line-height:1.85;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  transition:background .3s,color .3s;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;background:var(--glow);pointer-events:none;
+}
+::selection{background:rgba(9,105,218,.18)}
+a{color:var(--link);text-decoration:none;transition:color .15s}
+a:hover{color:var(--link-hover);text-decoration:none}
+img{max-width:100%;height:auto}
+hr{border:none;border-top:1px solid var(--line-soft);margin:32px 0}
+
+/* 精致滚动条 */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+/* ===== Nav ===== */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  border-bottom:1px solid var(--line-soft);
+}
+.nav-inner{
+  max-width:760px;margin:0 auto;padding:0 24px;
+  height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.brand{
+  font-family:var(--serif);font-weight:700;font-size:17px;color:var(--text);
+  display:flex;align-items:center;gap:7px;
+  padding:6px 8px;margin:-6px -8px;border-radius:8px;
+  transition:background .15s;
+}
+.brand:hover{text-decoration:none;color:var(--text);background:var(--bg-soft)}
+.brand .wave{font-size:16px}
+.nav-links{display:flex;align-items:center;gap:2px;flex:1;justify-content:center}
+.nav-links a{
+  font-size:14px;color:var(--text-soft);padding:6px 12px;border-radius:7px;
+  transition:color .15s,background .15s;font-weight:400;position:relative;
+}
+.nav-links a:hover,.nav-links a.active{color:var(--text);background:var(--bg-soft)}
+.nav-links a.active::after{
+  content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;
+  background:var(--link);border-radius:2px;
+}
+.nav-actions{display:flex;align-items:center;gap:4px}
+.icon-btn{
+  width:34px;height:34px;border-radius:8px;border:1px solid transparent;
+  background:transparent;color:var(--text-soft);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;font-family:var(--mono);font-weight:500;transition:all .15s;
+}
+.icon-btn:hover{color:var(--text);border-color:var(--line);background:var(--bg-soft)}
+.icon-btn svg{width:16px;height:16px}
+
+/* ===== Layout ===== */
+.container{max-width:720px;margin:0 auto;padding:0 24px}
+.page{display:none;animation:fadeIn .45s cubic-bezier(.22,.61,.36,1)}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ===== Home / Welcome ===== */
+.welcome{padding:64px 24px 44px;position:relative}
+.welcome h1{
+  font-family:var(--serif);font-weight:700;font-size:clamp(28px,4.2vw,36px);
+  line-height:1.3;margin-bottom:18px;letter-spacing:-.01em;
+}
+.welcome .intro{
+  font-size:16px;line-height:1.9;color:var(--text-soft);margin-bottom:14px;
+}
+.welcome .intro b{color:var(--text);font-weight:600}
+.welcome .meta-line{
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  margin-top:22px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;
+  padding-top:20px;border-top:1px solid var(--line-soft);
+}
+.welcome .meta-line a{color:var(--muted)}
+.welcome .meta-line a:hover{color:var(--link)}
+
+/* ===== Post List ===== */
+.post-list-section{padding:16px 24px 48px}
+.post-list-section .section-label{
+  font-family:var(--mono);font-size:11.5px;color:var(--muted);
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px;
+  display:flex;align-items:center;gap:12px;
+}
+.post-list-section .section-label::after{
+  content:"";flex:1;height:1px;background:var(--line-soft);
+}
+.post-item{
+  padding:30px 0;border-bottom:1px solid var(--line-soft);
+  transition:transform .25s ease;position:relative;
+}
+.post-item:last-child{border-bottom:none}
+.post-item:hover{transform:translateX(4px)}
+.post-item h2{
+  font-family:var(--serif);font-weight:700;font-size:21px;line-height:1.45;
+  margin-bottom:10px;letter-spacing:-.005em;
+}
+.post-item h2 a{color:var(--text);
+  background-image:linear-gradient(var(--link),var(--link));
+  background-size:0% 1.5px;background-repeat:no-repeat;background-position:0 100%;
+  transition:background-size .3s ease,color .2s;
+}
+.post-item h2 a:hover{color:var(--link);background-size:100% 1.5px;text-decoration:none}
+.post-item .post-meta{
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+}
+.post-item .post-meta .tag{
+  color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 28%,transparent);
+  background:color-mix(in srgb,var(--gold) 7%,transparent);
+  padding:1px 9px;border-radius:999px;font-size:11px;
+}
+.post-item .post-excerpt{
+  font-size:15.5px;line-height:1.85;color:var(--text-soft);
+}
+.post-item .post-excerpt p{margin-bottom:12px}
+.post-item .post-excerpt p:last-child{margin-bottom:0}
+.read-more{
+  font-family:var(--mono);font-size:12.5px;color:var(--link);
+  display:inline-block;margin-top:12px;
+}
+.read-more:hover{color:var(--link-hover);letter-spacing:.02em}
+
+/* ===== Post Detail ===== */
+.post-detail{padding:52px 24px 80px}
+.post-detail .back-link{
+  font-family:var(--mono);font-size:12.5px;color:var(--muted);
+  display:inline-flex;align-items:center;gap:5px;margin-bottom:28px;cursor:pointer;
+  transition:color .15s,gap .15s;
+}
+.post-detail .back-link:hover{color:var(--link);text-decoration:none;gap:9px}
+.post-detail h1{
+  font-family:var(--serif);font-weight:700;font-size:clamp(26px,4.5vw,34px);
+  line-height:1.35;margin-bottom:14px;letter-spacing:-.01em;
+}
+.post-detail .post-meta{
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  display:flex;flex-wrap:wrap;gap:14px;margin-bottom:28px;
+  padding-bottom:20px;border-bottom:1px solid var(--line-soft);
+}
+.post-detail .post-meta .tag{color:var(--gold)}
+
+/* TOC */
+.toc{
+  background:var(--bg-soft);border:1px solid var(--line-soft);border-radius:10px;
+  padding:18px 22px;margin-bottom:36px;
+}
+.toc-title{
+  font-family:var(--mono);font-size:11px;color:var(--muted);
+  letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;
+}
+.toc ul{list-style:none}
+.toc li{padding:2px 0}
+.toc li a{font-size:13.5px;color:var(--text-soft);transition:color .15s}
+.toc li a:hover{color:var(--link)}
+.toc li.level-3{padding-left:18px}
+
+/* Article Body */
+.post-body{font-size:16px;line-height:1.9;color:var(--text)}
+.post-body h2{
+  font-family:var(--serif);font-weight:700;font-size:23px;
+  margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line-soft);
+  letter-spacing:-.005em;
+}
+.post-body h3{
+  font-family:var(--serif);font-weight:600;font-size:18.5px;
+  margin:28px 0 12px;
+}
+.post-body p{margin-bottom:16px}
+.post-body ul,.post-body ol{margin:0 0 16px 24px}
+.post-body li{margin-bottom:6px;font-size:15.5px;line-height:1.8}
+.post-body strong{font-weight:600}
+.post-body em{font-style:italic}
+.post-body blockquote{
+  border-left:3px solid var(--gold);background:var(--bg-quote);
+  padding:14px 22px;margin:22px 0;border-radius:0 8px 8px 0;
+  color:var(--text-soft);font-size:15px;
+}
+.post-body blockquote p{margin-bottom:8px}
+.post-body blockquote p:last-child{margin-bottom:0}
+.post-body code{
+  font-family:var(--mono);font-size:13.5px;background:var(--bg-code);
+  padding:2px 6px;border-radius:5px;color:var(--text);
+}
+.post-body pre{
+  background:var(--bg-code);border:1px solid var(--line-soft);border-radius:10px;
+  padding:18px 20px;margin:22px 0;overflow-x:auto;box-shadow:var(--shadow);
+}
+.post-body pre code{
+  background:none;padding:0;font-size:13px;line-height:1.7;color:var(--text);
+}
+.post-body .spicy-take{
+  display:inline-block;font-family:var(--mono);font-size:10.5px;
+  color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);
+  background:color-mix(in srgb,var(--gold) 9%,transparent);
+  padding:2px 9px;border-radius:999px;margin-right:8px;vertical-align:middle;
+}
+.post-body .ref{
+  font-size:13px;color:var(--muted);font-family:var(--mono);
+}
+.post-body .ref a{color:var(--muted)}
+
+/* References */
+.references{
+  margin-top:48px;padding-top:24px;border-top:1px solid var(--line-soft);
+}
+.references h3{
+  font-family:var(--mono);font-size:12.5px;color:var(--muted);
+  letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px;
+}
+.references ol{margin-left:20px}
+.references li{
+  font-size:13px;color:var(--text-soft);line-height:1.7;margin-bottom:6px;
+}
+
+/* ===== CV / Research ===== */
+.page-section{padding:52px 24px 64px}
+.page-section h1{
+  font-family:var(--serif);font-weight:700;font-size:clamp(24px,4vw,30px);
+  margin-bottom:8px;letter-spacing:-.01em;
+}
+.page-section .page-desc{font-size:15px;color:var(--muted);margin-bottom:32px}
+.page-section h2{
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  letter-spacing:.14em;text-transform:uppercase;margin:38px 0 18px;
+  padding-bottom:8px;border-bottom:1px solid var(--line-soft);
+  display:flex;align-items:center;gap:10px;
+}
+.page-section h2::before{content:"";width:6px;height:6px;background:var(--gold);border-radius:50%}
+.cv-item{margin-bottom:26px;padding-left:4px}
+.cv-item .cv-date{
+  font-family:var(--mono);font-size:12px;color:var(--gold);margin-bottom:4px;letter-spacing:.02em;
+}
+.cv-item h3{font-family:var(--serif);font-weight:600;font-size:16.5px;margin-bottom:4px}
+.cv-item .cv-sub{font-size:14px;color:var(--text-soft);margin-bottom:6px}
+.cv-item p{font-size:14.5px;color:var(--text-soft);line-height:1.8}
+.cv-item ul{margin:6px 0 0 20px}
+.cv-item li{font-size:14px;color:var(--text-soft);margin-bottom:4px}
+
+.award-row{
+  display:grid;grid-template-columns:90px 1fr auto;gap:14px;
+  padding:11px 10px;border-bottom:1px solid var(--line-soft);align-items:baseline;
+  border-radius:6px;transition:background .15s;
+}
+.award-row:hover{background:var(--bg-soft)}
+.award-row:last-child{border-bottom:none}
+.award-year{font-family:var(--mono);font-size:12px;color:var(--gold)}
+.award-name{font-size:14.5px}
+.award-level{
+  font-family:var(--mono);font-size:10.5px;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap;
+}
+
+/* ===== FAQ ===== */
+.faq-item{margin-bottom:28px;padding:18px 20px;background:var(--bg-soft);
+  border:1px solid var(--line-soft);border-radius:10px;transition:border-color .2s}
+.faq-item:hover{border-color:var(--line)}
+.faq-item .q{
+  font-family:var(--serif);font-weight:600;font-size:17px;margin-bottom:8px;
+  color:var(--text);
+}
+.faq-item .a{font-size:15px;line-height:1.85;color:var(--text-soft)}
+.faq-item .a p{margin-bottom:10px}
+.faq-item .a p:last-child{margin-bottom:0}
+
+/* ===== Footer ===== */
+footer{
+  border-top:1px solid var(--line-soft);margin-top:48px;padding:32px 0 48px;
+}
+.footer-inner{
+  max-width:720px;margin:0 auto;padding:0 24px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
+}
+.footer-inner .copy{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.footer-inner .links{display:flex;gap:16px;font-family:var(--mono);font-size:12px}
+.footer-inner .links a{color:var(--muted);padding:6px 4px;transition:color .15s}
+.footer-inner .links a:hover{color:var(--link)}
+
+@media(max-width:640px){
+  .nav-links{display:none}
+  .welcome{padding:44px 0 28px}
+  .post-item h2{font-size:19px}
+  .post-item .post-excerpt{font-size:15px}
+  .award-row{grid-template-columns:70px 1fr;gap:8px}
+  .award-level{grid-column:2;font-size:10.5px}
+  .post-body{font-size:15.5px}
+  .post-body h2{font-size:21px}
+}
+
+/* ===== v2: media cards & story figure ===== */
+.media-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:14px;}
+@media(max-width:720px){.media-grid{grid-template-columns:1fr;}}
+.media-card{
+  display:flex;flex-direction:column;gap:8px;
+  padding:20px 22px;border:1px solid var(--border);border-radius:14px;
+  background:var(--card);text-decoration:none;color:inherit;
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.media-card:hover{transform:translateY(-2px);box-shadow:0 10px 28px -14px rgba(0,0,0,.25);border-color:var(--accent);}
+.media-tag{
+  align-self:flex-start;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  padding:3px 10px;border-radius:999px;background:var(--tag-bg);color:var(--accent);
+}
+.media-title{font-size:16px;font-weight:600;line-height:1.45;color:var(--text);}
+.media-meta{font-size:12.5px;color:var(--muted);}
+.media-card p{font-size:13.5px;line-height:1.65;color:var(--muted);margin:2px 0 6px;}
+.media-link{font-size:13px;font-weight:500;color:var(--accent);margin-top:auto;}
+.media-card:hover .media-link{text-decoration:underline;}
+.story-figure{margin:18px 0 22px;}
+.story-figure img{
+  width:100%;border-radius:12px;border:1px solid var(--border);
+  display:block;box-shadow:0 8px 24px -16px rgba(0,0,0,.3);
+}
+.story-figure figcaption{
+  text-align:center;font-size:12.5px;color:var(--muted);margin-top:8px;
+}
+
+/* ===== new hero ===== */
+.hero-new{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center;padding:48px 0 24px}
+.hero-portrait-row{display:flex;gap:24px;align-items:center;margin-bottom:20px}
+.hero-portrait{width:120px;height:150px;object-fit:cover;border-radius:12px;border:1px solid var(--border);box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.hero-titles h1{font-size:28px;font-weight:700;margin:0 0 6px;letter-spacing:-.5px}
+.hero-en{font-size:18px;font-weight:400;color:var(--muted);margin-left:8px}
+.hero-role{margin:0 0 2px;font-size:14px;color:var(--fg)}
+.hero-org{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.hero-logos{display:flex;gap:12px;align-items:center}
+.school-logo{height:36px;width:auto;opacity:.85;transition:opacity .2s}
+.school-logo:hover{opacity:1}
+.hero-bio{font-size:15px;line-height:1.75;color:var(--fg);margin:0 0 16px}
+.hero-figure{margin:0;text-align:center}
+.hero-mol-img{width:100%;max-width:380px;border-radius:12px;border:1px solid var(--border);background:#fff;padding:12px}
+.hero-figure figcaption{margin-top:10px;font-size:12px;color:var(--muted);font-family:ui-monospace,monospace}
+.brand-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;margin-right:8px;vertical-align:middle}
+.brand-name{font-weight:600;font-size:15px}
+/* photo gallery for CV/stories */
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:18px 0}
+.photo-grid img{width:100%;height:160px;object-fit:cover;border-radius:8px;border:1px solid var(--border);transition:transform .2s,box-shadow .2s;cursor:pointer}
+.photo-grid img:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.photo-caption{font-size:12px;color:var(--muted);margin-top:-8px;margin-bottom:14px}
+@media(max-width:780px){
+  .hero-new{grid-template-columns:1fr;gap:24px}
+  .hero-portrait-row{flex-direction:column;text-align:center}
+  .hero-logos{justify-content:center}
+}
+
+.research-figure{margin:18px 0;text-align:center}
+.research-figure img{max-width:100%;border-radius:10px;border:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.research-figure figcaption{margin-top:8px;font-size:12px;color:var(--muted)}
+.real-cover{padding:0;overflow:hidden}
+.real-cover img{width:100%;height:100%;object-fit:cover}
+
+.recent-updates{margin-top:32px}
+.recent-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
+.recent-grid img{width:100%;border-radius:10px;border:1px solid var(--border);object-fit:cover}
+@media(max-width:780px){.recent-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-  <div id="loading-screen">
-    <div class="spinner"></div>
-    <div class="text">Connecting to DX3906 Station...</div>
+<nav>
+  <div class="nav-inner">
+    <a class="brand" href="#home" onclick="navigate('home')">
+      <img src="assets/profile.jpg" class="brand-avatar" alt="Dongxiong Liu">
+      <span class="brand-name">Dongxiong Liu</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#home" onclick="navigate('home')" data-i18n="nav.home">首页</a>
+      <a href="#notes" onclick="navigate('notes')" data-i18n="nav.notes">笔记</a>
+      <a href="#research" onclick="navigate('research')" data-i18n="nav.research">研究</a>
+      <a href="#cv" onclick="navigate('cv')" data-i18n="nav.cv">简历</a>
+      <a href="#stories" onclick="navigate('stories')" data-i18n="nav.stories">故事</a>
+      <a href="#faq" onclick="navigate('faq')" data-i18n="nav.faq">FAQ</a>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" id="langBtn" onclick="toggleLang()">EN</button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="toggle theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
   </div>
-  <div id="hud">
-    <div class="station-name">DX3906 STATION</div>
-    <div class="coordinates">SECTOR: ALPHA-7 | ORBIT: STABLE</div>
+</nav>
+<main id="app"></main>
+<footer>
+  <div class="footer-inner">
+    <div class="copy">© 2026 Dongxiong Liu · <span data-i18n="footer.built">Built with pure HTML/CSS/JS</span></div>
+    <div class="links">
+      <a href="https://github.com/Dongxiong67" target="_blank" rel="noopener">GitHub</a>
+      <a href="mailto:liudongxiong1@gmail.com">Email</a>
+    </div>
   </div>
-  <div id="canvas-container"></div>
-  <div id="info-panel">
-    <button class="close-btn" onclick="closePanel()">×</button>
-    <div class="title"><span class="icon">📁</span><span id="panel-title">Title</span></div>
-    <div class="description" id="panel-description">Description</div>
-    <div class="links" id="panel-links"></div>
-  </div>
-  <script>
-    function closePanel() { document.getElementById('info-panel').classList.remove('active'); }
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
-  </script>
+</footer>
+<script>
+const I18N = {
+  zh:{
+    "nav.home":"首页","nav.notes":"笔记","nav.research":"研究","nav.cv":"简历","nav.stories":"故事","nav.faq":"FAQ",
+    "footer.built":"纯 HTML/CSS/JS 构建",
+    "home.welcome":"你好，我是刘东雄",
+    "home.intro1":"你好，我是<b>刘东雄</b>（Dongxiong Liu），东北大学材料物理专业本科生，新加坡国立大学 3+1 项目在读。",
+    "home.intro2":"我从 2024 年开始在这里记录学习笔记——计算材料、半经验量子化学、AI for Science，以及一个本科生在科研路上的思考与踩坑。",
+    "home.intro3":"研究方向是<b>计算材料科学</b>，目前在做 Terrylene-O₂ 体系的系统计算筛选。业余时间运营 125 万粉丝的校园微博，相信跨领域的经历会相互滋养。",
+    "home.recent":"最新笔记",
+    "home.readMore":"阅读全文 →",
+    "home.minRead":"分钟阅读",
+    "notes.title":"笔记","notes.desc":"研究方法、学习感悟与思考记录",
+    "research.title":"研究","research.desc":"正在进行与已完成的科研项目",
+    "cv.title":"简历","cv.desc":"学术简历 · 最后更新 2026.08",
+    "cv.education":"教育背景","cv.research":"科研经历","cv.awards":"荣誉奖项","cv.activities":"实践经历",
+    "stories.title":"故事","stories.desc":"个人陈述与成长经历",
+    "faq.title":"常见问题","faq.desc":"关于我和这个网站的一些问答",
+    "back":"← 返回列表",
+    "toc.title":"目录",
+    "refs.title":"参考文献",
+  },
+  en:{
+    "nav.home":"Home","nav.notes":"Notes","nav.research":"Research","nav.cv":"CV","nav.stories":"Stories","nav.faq":"FAQ",
+    "footer.built":"Built with pure HTML/CSS/JS",
+    "home.welcome":"Hello, I am Dongxiong Liu",
+    "home.intro1":"Hi, I'm <b>Dongxiong Liu</b>, an undergraduate in Materials Physics at Northeastern University (Project 985), incoming NUS 3+1 student.",
+    "home.intro2":"I've been documenting my learning notes here since 2024 — computational materials, semi-empirical quantum chemistry, AI for Science, and the thoughts and pitfalls of an undergrad finding his way in research.",
+    "home.intro3":"My research focus is <b>computational materials science</b>, currently working on systematic computational screening of Terrylene-O₂ systems. Outside research, I run a campus Weibo account with 1.25M followers. I believe cross-disciplinary experiences nourish each other.",
+    "home.recent":"Latest Notes",
+    "home.readMore":"Read more →",
+    "home.minRead":"min read",
+    "notes.title":"Notes","notes.desc":"Research methods, learning reflections, and thoughts",
+    "research.title":"Research","research.desc":"Ongoing and completed research projects",
+    "cv.title":"Curriculum Vitae","cv.desc":"Academic CV · Last updated Aug 2026",
+    "cv.education":"Education","cv.research":"Research","cv.awards":"Awards & Honors","cv.activities":"Activities",
+    "stories.title":"Stories","stories.desc":"Personal statements and growth journey",
+    "faq.title":"FAQ","faq.desc":"Questions about me and this site",
+    "back":"← Back to list",
+    "toc.title":"Table of Contents",
+    "refs.title":"References",
+  }
+};
+
+const COVER = {'terrylene-workflow':'mol','why-ai':'ai','nusri-first':'city'};
+const COVER_CLS = {'mol':'cover-mol','ai':'cover-ai','city':'cover-city'};
+const COVER_SVG = {
+  mol: `<svg viewBox="0 0 200 100" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><polygon points="40,15 70,32.5 70,67.5 40,85 10,67.5 10,32.5"/><polygon points="100,15 130,32.5 130,67.5 100,85 70,67.5 70,32.5"/><polygon points="160,15 190,32.5 190,67.5 160,85 130,67.5 130,32.5"/><circle cx="92" cy="6" r="5" fill="currentColor" stroke="none" opacity="0.5"/><circle cx="106" cy="6" r="5" fill="currentColor" stroke="none" opacity="0.5"/></svg>`,
+  ai: `<svg viewBox="0 0 200 100" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="55" y="30" width="90" height="45" rx="8"/><circle cx="80" cy="52" r="6"/><circle cx="120" cy="52" r="6"/><path d="M70,30 C70,18 130,18 130,30"/><path d="M80,58 L90,70 M120,58 L110,70"/></svg>`,
+  city: `<svg viewBox="0 0 200 100" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M40,80 L40,45 L60,45 L60,80 M70,80 L70,30 L95,30 L95,80 M105,80 L105,50 L125,50 L125,80 M135,80 L135,38 L160,38 L160,80 M30,80 L170,80"/><circle cx="155" cy="20" r="7" opacity="0.5"/></svg>`,
+};
+function covHtml(id){
+  const REAL = {'terrylene-workflow':'assets/terrylene-structure.png','why-ai':'assets/tcd-2026-04.jpg','nusri-first':'assets/tcd-2026-01.jpg'};
+  if(REAL[id]) return `<div class="note-cover real-cover"><img src="${REAL[id]}" alt=""></div>`;
+  return COVER[id] ? `<div class="note-cover ${COVER_CLS[COVER[id]]}">${COVER_SVG[COVER[id]]}</div>` : '';
+}
+const POSTS = [
+  {
+    id:"terrylene-workflow",
+    date:"2026-09-15", readTime:14, tag:{zh:"计算化学",en:"Comp. Chem."},
+    title:{zh:"Terrylene-O₂ 计算管线：从 179 个构型到可复现的科研工作流",en:"Terrylene-O₂ Pipeline: From 179 Configurations to a Reproducible Workflow"},
+    excerpt:{
+      zh:`<p>2024 年 9 月，我开始了 Terrylene-O₂ 体系的半经验量子化学计算研究。作为项目队长，我需要从零搭建一条从构型生成、批量计算到数据分析的完整工作流。两年后回头看，这条管线最有价值的产出不是 179 个优化结构，而是一套<b>可复现、可审计、可扩展</b>的计算流程。</p>
+<p>对于 C₃₀H₁₆-O₂ 这样的中大型体系，DFT 计算成本较高。PM7 半经验方法在保持合理精度的同时，将单个构型的优化时间压缩到分钟级，使得大规模筛选成为可能。但"算得快"只是起点——如何保证 179 个构型的质量、如何追踪每个结构的来源、如何在 5,554 个输出文件中快速定位问题，才是真正的挑战。</p>`,
+      en:`<p>In September 2024, I started semi-empirical quantum chemistry calculations on the Terrylene-O₂ system. As team leader, I needed to build a complete workflow from configuration generation, batch computation, to data analysis from scratch. Two years later, the most valuable output of this pipeline is not the 179 optimized structures, but a <b>reproducible, auditable, and extensible</b> computational process.</p>
+<p>For medium-large systems like C₃₀H₁₆-O₂, DFT is computationally expensive. PM7 semi-empirical method compresses single-configuration optimization to minutes while maintaining reasonable accuracy, enabling large-scale screening. But "fast computation" is only the starting point — ensuring quality across 179 configurations, tracing each structure's origin, and quickly locating issues among 5,554 output files are the real challenges.</p>`
+    },
+    toc:[
+      {id:"why-pm7",zh:"为什么选择 PM7？",en:"Why PM7?"},
+      {id:"config-design",zh:"179 个构型的系统设计",en:"Systematic Design of 179 Configurations"},
+      {id:"pipeline",zh:"批量计算管线",en:"Batch Computation Pipeline"},
+      {id:"qc",zh:"质量控制：不止于「算完了」",en:"Quality Control: Beyond 'It Computed'"},
+      {id:"lessons",zh:"踩坑与经验",en:"Lessons Learned"},
+    ],
+    body:{
+      zh:`<h2 id="why-pm7">为什么选择 PM7？</h2>
+<p>Terrylene（三萘嵌苯）是一种具有优异光电性质的多环芳烃分子，分子式 C₃₀H₁₆。我们研究的是 O₂ 分子在其骨架上的吸附与嵌入行为，目标是系统筛选所有可能的吸附位点并找到能量最低的结构盆地。</p>
+<p>如果用 DFT（B3LYP/6-31G* 级别）优化一个构型，大约需要 2-4 小时。179 个构型就是 360-720 小时的计算量——这在本科阶段的计算资源下几乎不可行。PM7 半经验方法将这个时间压缩到每个构型 2-5 分钟，总计算量降到 10 小时以内，使得系统筛选成为可能。</p>
+<blockquote><p>半经验方法不是"低配版 DFT"，而是一种不同的权衡：用参数化换取计算速度，在趋势预测和结构筛选层面完全够用，最终的关键结构再用 DFT 验证。</p></blockquote>
+<h2 id="config-design">160 个构型的系统设计</h2>
+<p>构型生成是整个研究中最容易被忽视、但最决定上限的环节。如果初始构型覆盖不全，后续再精密的计算也找不到真正的最小值。</p>
+<p>我们的策略是：先对 Terrylene 骨架做对称性分析（D₂h 点群），识别出所有对称性不等价的吸附位点，然后为每个位点设计 O₂ 的多种取向（平行、垂直、倾斜）和键合模式（物理吸附、化学吸附、端基/侧基）。最终得到 <b>158 个对称性独立的初始位点对</b>，加上 2 个参考构型，共 179 条记录（158 个对称独立初始位点对 + 21 个扩展候选）。</p>
+<p>每个构型记录包含：生成脚本版本、初始坐标来源、对称性标记、预期吸附类型。这一步的关键是<b>可追溯</b>——半年后回看任何一个结构，都能说清它是怎么来的。</p>
+<h2 id="pipeline">批量计算管线</h2>
+<p>批量计算的核心是一个 Python 驱动脚本，大致逻辑如下：</p>
+<pre><code>def run_pipeline(configs, method="PM7"):
+    for cfg in configs:
+        # 1. 生成 MOPAC 输入文件
+        inp = write_mop_input(cfg, method)
+        # 2. 提交计算（本地或集群）
+        out = run_mopac(inp)
+        # 3. 解析输出：能量、几何、频率
+        result = parse_mop_output(out)
+        # 4. 质量检查
+        if not passes_qc(result):
+            retry_with_tighter_criteria(cfg)
+        # 5. 记录到 manifest
+        manifest.append(result)
+    return manifest</code></pre>
+<p>实际管线比这复杂得多——需要处理计算失败、结构异常收敛、对称性破缺等情况。但核心思想就是这五步：<b>生成 → 计算 → 解析 → 检查 → 记录</b>。</p>
+<h2 id="qc">质量控制：不止于"算完了"</h2>
+<p><span class="spicy-take">个人观点</span>计算化学中最常见的错误不是"算错了"，而是"算了但没检查"。一个收敛到错误极小值的结构，能量看起来合理，但物理上完全不对。</p>
+<p>我们建立了三层审核机制：</p>
+<ul>
+<li><b>异常几何检查</b>：键长超出化学合理范围（如 C-C > 1.8 Å）、O-O 键长异常、分子平面严重扭曲</li>
+<li><b>对称性重复检测</b>：优化后不同初始构型可能收敛到同一结构，用 Kabsch 算法做结构对齐 + RMSD 判定去重</li>
+<li><b>命名-坐标一致性校验</b>：文件名中的位点标签必须与实际坐标中的吸附位置匹配</li>
+</ul>
+<p>所有产物附带版本化清单（manifest）和 SHA256 哈希。这意味着任何时候都能回答："这个结构是哪个版本的脚本生成的？输入坐标是什么？计算参数是什么？"</p>
+<h2 id="lessons">踩坑与经验</h2>
+<p>两年下来，最大的几个教训：</p>
+<ol>
+<li><b>不要手动管理文件名</b>。160 个构型靠人手命名一定会出错，用脚本生成结构化文件名（如 <code>T01_A_parallel_001.mop</code>）</li>
+<li><b>振动频率计算不是可选的</b>。没有虚频检查，你永远不知道优化到的是极小值还是过渡态</li>
+<li><b>保留中间文件</b>。最初为了省空间删了一些未收敛的输出，后来排查问题时追悔莫及</li>
+<li><b>写文档的最佳时间是做的时候</b>，不是做完之后</li>
+</ol>
+<p>目前已完成 65 个结构盆地的分类、138 模振动频率计算和 20 个约束优化。下一步是 INDO/CIS12 UV-Vis 光谱计算，以及对关键结构做 DFT 验证。</p>`,
+      en:`<h2 id="why-pm7">Why PM7?</h2>
+<p>Terrylene is a polycyclic aromatic hydrocarbon with excellent optoelectronic properties, formula C₃₀H₁₆. We study the adsorption and intercalation of O₂ on its skeleton, aiming to systematically screen all possible adsorption sites and find the lowest-energy structural basins.</p>
+<p>At DFT (B3LYP/6-31G*) level, optimizing one configuration takes ~2-4 hours. 160 configurations means 320-640 hours — infeasible with undergraduate computing resources. PM7 semi-empirical method compresses this to 2-5 minutes per configuration, bringing the total under 10 hours and making systematic screening possible.</p>
+<blockquote><p>Semi-empirical methods are not "DFT lite" — they are a different tradeoff: parameterization for speed, perfectly adequate for trend prediction and structural screening, with key structures later validated by DFT.</p></blockquote>
+<h2 id="config-design">Systematic Design of 160 Configurations</h2>
+<p>Configuration generation is the most overlooked yet most decisive step. If initial configurations don't cover the full space, no amount of precise computation will find the true minimum.</p>
+<p>Our strategy: first analyze Terrylene skeleton symmetry (D₂h point group), identify all symmetry-inequivalent adsorption sites, then design multiple O₂ orientations (parallel, perpendicular, tilted) and bonding modes (physisorption, chemisorption, terminal/side-on) for each site. This yields <b>158 symmetry-independent initial site pairs</b> plus 2 reference configurations — 160 total records.</p>
+<p>Each record includes: generation script version, initial coordinate source, symmetry tag, and expected adsorption type. The key is <b>traceability</b> — six months later, for any structure, we can explain exactly how it was generated.</p>
+<h2 id="pipeline">Batch Computation Pipeline</h2>
+<p>The core of batch computation is a Python driver script:</p>
+<pre><code>def run_pipeline(configs, method="PM7"):
+    for cfg in configs:
+        inp = write_mop_input(cfg, method)
+        out = run_mopac(inp)
+        result = parse_mop_output(out)
+        if not passes_qc(result):
+            retry_with_tighter_criteria(cfg)
+        manifest.append(result)
+    return manifest</code></pre>
+<p>The real pipeline is far more complex — handling failures, anomalous convergence, symmetry breaking — but the core is these five steps: <b>generate → compute → parse → check → record</b>.</p>
+<h2 id="qc">Quality Control: Beyond "It Computed"</h2>
+<p><span class="spicy-take">Hot take</span>The most common error in computational chemistry is not "wrong calculation" but "calculated without checking." A structure converged to a wrong minimum can look energetically reasonable while being physically nonsensical.</p>
+<p>We established a three-layer audit:</p>
+<ul>
+<li><b>Anomalous geometry check</b>: bond lengths outside chemically reasonable ranges (e.g., C-C > 1.8 Å), abnormal O-O bond lengths, severe molecular plane distortion</li>
+<li><b>Symmetry duplicate detection</b>: different initial configs may converge to the same structure; use Kabsch alignment + RMSD for deduplication</li>
+<li><b>Name-coordinate consistency</b>: the site label in the filename must match the actual adsorption position in coordinates</li>
+</ul>
+<p>All artifacts come with versioned manifests and SHA256 hashes. This means we can always answer: "Which script version generated this? What were the input coordinates? What were the calculation parameters?"</p>
+<h2 id="lessons">Lessons Learned</h2>
+<p>After two years, the biggest lessons:</p>
+<ol>
+<li><b>Never manage filenames manually</b>. 160 configs named by hand will contain errors. Use scripts for structured naming (e.g., <code>T01_A_parallel_001.mop</code>)</li>
+<li><b>Vibrational frequency calculations are not optional</b>. Without imaginary frequency checks, you never know if you converged to a minimum or a transition state</li>
+<li><b>Keep intermediate files</b>. I deleted some unconverged outputs to save space and deeply regretted it during debugging</li>
+<li><b>The best time to write documentation is while doing it</b>, not after</li>
+</ol>
+<p>To date: 65 structural basins classified, 138-mode vibrational frequencies computed, 20 constrained optimizations done. Next steps: INDO/CIS12 UV-Vis spectroscopy and DFT validation of key structures.</p>`
+    },
+    refs:[
+      {zh:"Stewart, J. J. P. (2013). Optimization of parameters for semiempirical methods VI: more modifications to the NDDO approximations and re-optimization of parameters. <i>J. Mol. Model.</i>, 19, 1-32.",en:"Stewart, J. J. P. (2013). Optimization of parameters for semiempirical methods VI. <i>J. Mol. Model.</i>, 19, 1-32."},
+      {zh:"Kabsch, W. (1976). A solution for the best rotation to relate two sets of vectors. <i>Acta Cryst.</i>, A32, 922-923.",en:"Kabsch, W. (1976). A solution for the best rotation to relate two sets of vectors. <i>Acta Cryst.</i>, A32, 922-923."},
+    ]
+  },
+  {
+    id:"ai-materials",
+    date:"2026-08-20", readTime:9, tag:{zh:"思考",en:"Essay"},
+    title:{zh:"为什么我开始关注 AI 与材料的结合",en:"Why I Started Caring About AI + Materials"},
+    excerpt:{
+      zh:`<p>坦白说，大一大二的时候，我觉得 AI 跟材料专业没什么关系。那是计算机系的事，是程序员的事。这种心态在材料专业的学生里很常见——我们学的是晶体结构、相图、热力学，AI 听起来像是另一个世界的东西。</p>
+<p>真正的转变发生在 Terrylene 项目中。当我们手里有 5,554 个输出文件、179 个优化结构的时候，传统的"一个个看"的方法彻底失效了。我开始写 Python 脚本批量解析输出、提取能量、做 Kabsch 结构对齐——这本质上就是在做<b>数据驱动的材料研究</b>。</p>`,
+      en:`<p>Honestly, in my first two years, I thought AI had nothing to do with materials science. That was for CS students, for programmers. This mindset is common among materials undergrads — we study crystal structures, phase diagrams, thermodynamics, and AI sounds like something from another world.</p>
+<p>The real shift happened in the Terrylene project. When we had 5,554 output files and 179 optimized structures, the traditional "look at them one by one" approach completely failed. I started writing Python scripts to batch-parse outputs, extract energies, and do Kabsch structural alignment — this is essentially <b>data-driven materials research</b>.</p>`
+    },
+    toc:[
+      {id:"turning",zh:"转折点：数据量上来了",en:"The Turning Point: Data Scale"},
+      {id:"amplify",zh:"AI 不是替代，是放大",en:"AI Doesn't Replace, It Amplifies"},
+      {id:"now",zh:"现在的我",en:"Where I Am Now"},
+    ],
+    body:{
+      zh:`<h2 id="turning">转折点：数据量上来了</h2>
+<p>5,554 个文件是什么概念？如果每个文件花 2 分钟人工检查，需要 185 小时——超过一个月的全职工作。这还只是检查，不包括分析。</p>
+<p>我写的第一个批量解析脚本只有 30 行 Python，但它把 185 小时的工作压缩到了 30 秒。那一刻我真切地感受到：<b>当数据量超过人工处理能力的阈值时，方法就必须改变</b>。</p>
+<p>后来我又做了结构分类（基于能量和几何特征的聚类）、振动模式的自动化分析、UV-Vis 光谱的批量绘制。这些工作没有用到任何"高级 AI"——没有神经网络，没有机器学习——但它们是数据驱动的，是 AI for Science 的基础形态。</p>
+<h2 id="amplify">AI 不是替代，是放大</h2>
+<p><span class="spicy-take">个人观点</span>很多人对 AI for Science 的理解停留在"用 AI 替代科学家"，这是错的。AI for Science 的真正价值是<b>把科学家从重复性劳动中解放出来</b>，让我们能处理以前不可能处理的数据规模。</p>
+<p>具体到计算材料：</p>
+<ul>
+<li><b>机器学习势（ML potentials）</b>：用 DFT 数据训练神经网络势函数，达到接近 DFT 的精度但速度快几个数量级。这使得纳秒级、百万原子级的模拟成为可能</li>
+<li><b>材料信息学</b>：从已有材料数据库中挖掘结构-性质关系，预测新材料。这不是"猜"，而是基于统计学习的外推</li>
+<li><b>自动化筛选</b>：像我们做的 Terrylene 筛选，本质上就是自动化高通量计算的雏形</li>
+</ul>
+<p>这些工具不会替代化学家的化学直觉——它们让化学直觉能在更大的空间里发挥作用。</p>
+<h2 id="now">现在的我</h2>
+<p>AI 已经成为我科研中不可或缺的一部分。从数据处理管线到结构分类，从文献阅读到代码辅助，它渗透在工作的每个环节。</p>
+<p>我也在系统学习机器学习基础——不是为了转码，而是为了能真正理解 AI for Science 的方法论，能批判性地评估一篇用了 ML 的材料论文，能在自己的研究中选择合适的工具而不是盲目跟风。</p>
+<blockquote><p>不是我选择了 AI，是数据量把我推到了 AI 面前。</p></blockquote>`,
+      en:`<h2 id="turning">The Turning Point: Data Scale</h2>
+<p>What does 5,554 files mean? If each takes 2 minutes to inspect manually, that's 185 hours — over a month of full-time work. And that's just inspection, not analysis.</p>
+<p>My first batch parsing script was 30 lines of Python, but it compressed 185 hours into 30 seconds. In that moment I truly felt: <b>when data volume crosses the threshold of human processing capacity, the method must change</b>.</p>
+<p>Later I did structure classification (clustering based on energy and geometric features), automated vibrational mode analysis, and batch UV-Vis spectrum plotting. None of this used "advanced AI" — no neural networks, no machine learning — but it was data-driven, the foundational form of AI for Science.</p>
+<h2 id="amplify">AI Doesn't Replace, It Amplifies</h2>
+<p><span class="spicy-take">Hot take</span>Many people understand AI for Science as "using AI to replace scientists." That's wrong. The real value is <b>freeing scientists from repetitive labor</b>, enabling us to handle data scales previously impossible.</p>
+<p>In computational materials specifically:</p>
+<ul>
+<li><b>ML potentials</b>: Train neural network potentials on DFT data, achieving near-DFT accuracy at orders-of-magnitude faster speed. Enables nanosecond, million-atom simulations</li>
+<li><b>Materials informatics</b>: Mine structure-property relationships from existing databases, predict new materials. Not "guessing" but statistically-grounded extrapolation</li>
+<li><b>Automated screening</b>: Our Terrylene screening is essentially a prototype of automated high-throughput computation</li>
+</ul>
+<p>These tools don't replace chemical intuition — they let chemical intuition operate in a much larger space.</p>
+<h2 id="now">Where I Am Now</h2>
+<p>AI has become indispensable in my research. From data pipelines to structure classification, from literature reading to coding assistance, it permeates every step.</p>
+<p>I'm also systematically learning ML fundamentals — not to switch to CS, but to truly understand the methodology of AI for Science, to critically evaluate a materials paper that uses ML, and to choose appropriate tools in my own research rather than blindly following trends.</p>
+<blockquote><p>I didn't choose AI — the data scale pushed me toward it.</p></blockquote>`
+    },
+    refs:[]
+  },
+  {
+    id:"nusri-experience",
+    date:"2026-09-01", readTime:7, tag:{zh:"学习",en:"Learning"},
+    title:{zh:"NUSRI 重庆研究院：高强度课程的初体验",en:"NUSRI Chongqing: First Impressions of Intensive Coursework"},
+    excerpt:{
+      zh:`<p>2026 年 8 月，我进入新加坡国立大学重庆研究院（NUSRI-CQ），开始 3+1 项目的大四学年。这是我第一次在全英文、研究导向的环境中系统学习，冲击比预想的大。</p>
+<p>第一感受是课程强度。全英文授课、大量阅读材料、课堂讨论与项目并行。与东北大学的节奏相比，这里更强调<b>自主学习与批判性思考</b>，而不是被动接收。教授不会把知识喂到你嘴里——他会告诉你该读什么，然后在课堂上检验你是否真的理解了。</p>`,
+      en:`<p>In August 2026, I joined NUS Research Institute in Chongqing (NUSRI-CQ) for my senior year in the 3+1 program. This was my first time studying systematically in an English-medium, research-oriented environment, and the impact was bigger than expected.</p>
+<p>The first impression was intensity. English-medium instruction, extensive reading materials, classroom discussions and projects running in parallel. Compared to the pace at Northeastern University, this place emphasizes <b>self-directed learning and critical thinking</b> over passive reception. Professors don't feed you knowledge — they tell you what to read, then test whether you actually understood it in class.</p>`
+    },
+    toc:[
+      {id:"intensity",zh:"课程强度：远超预期",en:"Course Intensity: Beyond Expectations"},
+      {id:"research",zh:"研究导向的训练",en:"Research-Oriented Training"},
+      {id:"adapt",zh:"适应与成长",en:"Adaptation and Growth"},
+    ],
+    body:{
+      zh:`<h2 id="intensity">课程强度：远超预期</h2>
+<p>NUSRI 的课程不是"听课+考试"模式，而是"阅读+讨论+项目"模式。每门课每周的阅读量可能是 2-3 篇论文或章节，课堂上教授会随机点名提问，要求你用自己的话解释核心概念。</p>
+<p>这对英语非母语的学生来说是双重挑战：既要理解专业内容，又要用英语表达。最初的两周我经常在课后花 2-3 倍时间复习课堂内容。</p>
+<p>但这种模式的好处也很明显：<b>你不是在"学知识"，而是在"练能力"</b>。一个月后，我发现自己读英文论文的速度明显快了，课堂上也能更自如地提问和讨论。</p>
+<h2 id="research">研究导向的训练</h2>
+<p>NUSRI 的培养方案明显偏向研究训练。课程项目往往与真实科研问题挂钩，鼓励我们从文献中找问题、用计算工具解决问题。</p>
+<p>比如有一门课的项目是复现一篇近期论文的计算结果。这不是照着做一遍——教授要求我们找出原文方法的局限性，并提出改进方案。这种训练方式与我之前做 Terrylene 项目的经验形成了很好的呼应：<b>科研不是执行，是质疑和改进</b>。</p>
+<h2 id="adapt">适应与成长</h2>
+<p>最初的不适应是真实的——语言、节奏、思维方式都需要调整。但一个月下来，我开始享受这种高强度的学习状态。</p>
+<p>它迫使我更高效地管理时间，更精准地提取信息，更勇敢地表达不懂的东西。在国内的课堂上，"不懂装懂"是常态；在这里，教授会明确告诉你："如果有 30% 的内容没听懂，那是正常的，课后问。"</p>
+<blockquote><p>高强度不是目的，是手段——它逼你跳出舒适区，用更快的速度成长。</p></blockquote>`,
+      en:`<h2 id="intensity">Course Intensity: Beyond Expectations</h2>
+<p>NUSRI courses don't follow the "lecture + exam" model — they use "reading + discussion + project." Each course may assign 2-3 papers or chapters per week, and professors randomly call on students in class, asking you to explain core concepts in your own words.</p>
+<p>This is a double challenge for non-native English speakers: understanding专业 content and expressing it in English. In the first two weeks, I often spent 2-3x time reviewing after class.</p>
+<p>But the benefit is clear: <b>you're not "learning knowledge," you're "training ability."</b> After a month, I noticed my English paper reading speed improved significantly, and I could ask and discuss more freely in class.</p>
+<h2 id="research">Research-Oriented Training</h2>
+<p>NUSRI's curriculum is clearly research-oriented. Course projects are often tied to real research problems, encouraging us to find questions from literature and solve them with computational tools.</p>
+<p>For example, one course project was to reproduce the computational results of a recent paper. Not just follow along — the professor asked us to identify limitations of the original method and propose improvements. This resonates with my Terrylene project experience: <b>research is not execution, it's questioning and improving</b>.</p>
+<h2 id="adapt">Adaptation and Growth</h2>
+<p>The initial discomfort was real — language, pace, and thinking all required adjustment. But after a month, I started enjoying this high-intensity learning state.</p>
+<p>It forces me to manage time more efficiently, extract information more precisely, and bravely express what I don't understand. In Chinese classrooms, "pretending to understand" is the norm; here, professors explicitly say: "If 30% goes over your head, that's normal. Ask after class."</p>
+<blockquote><p>High intensity is not the goal, it's the means — it forces you out of your comfort zone to grow faster.</p></blockquote>`
+    },
+    refs:[]
+  },
+  {
+    id:"weibo-leadership",
+    date:"2026-06-10", readTime:6, tag:{zh:"成长",en:"Growth"},
+    title:{zh:"运营 125 万粉丝的官方微博：一个材料学生的意外收获",en:"Running a 1.25M-Follower Weibo: A Materials Student's Unexpected Gain"},
+    excerpt:{
+      zh:`<p>很多人问我：一个学材料物理的，为什么去做微博运营？我的回答通常是：偶然加入，认真做了，然后发现它教会我的东西远比运营技巧多。</p>
+<p>大一时偶然加入东北大学官方微博运营团队，从最基础的排版做起。没想到一做就是三年，从普通成员做到副主席，负责 125 万粉丝账号的日常运营和 50 余人团队的管理。这段经历对我科研的帮助，是我当初完全没有预料到的。</p>`,
+      en:`<p>People often ask me: why would a materials physics student do Weibo operations? My answer: joined by chance, took it seriously, then discovered it taught me far more than operations skills.</p>
+<p>I joined Northeastern University's official Weibo team by chance in freshman year, starting with basic layout work. I didn't expect to stay for three years, rising to Vice Chair, managing the daily operations of a 1.25M-follower account and a 50+ member team. How this experience helped my research was completely unexpected.</p>`
+    },
+    toc:[
+      {id:"skills",zh:"运营背后的硬技能",en:"Hard Skills Behind Operations"},
+      {id:"feedback",zh:"对科研的反哺",en:"Feedback to Research"},
+    ],
+    body:{
+      zh:`<h2 id="skills">运营背后的硬技能</h2>
+<p>125 万粉丝的账号不是随便发内容的。每一条微博都需要考虑：选题是否贴合受众？标题是否有吸引力？配图是否合适？发布时间是否在流量高峰？</p>
+<p>我甚至把科研中的数据思维用到了内容运营上：</p>
+<ul>
+<li><b>A/B 测试标题</b>：同一条内容用两个标题发布，对比阅读量和互动率</li>
+<li><b>分析传播路径</b>：追踪一条微博从发布到裂变的完整路径，找出关键传播节点</li>
+<li><b>量化内容效果</b>：建立阅读量、互动率、涨粉数的指标体系，每周复盘</li>
+</ul>
+<p>这些方法本质上和科研中的"控制变量+数据分析"是一样的。</p>
+<h2 id="feedback">对科研的反哺</h2>
+<p>这段经历对科研的帮助是意外的，但实实在在：</p>
+<ol>
+<li><b>团队管理</b>：50 余人的团队管理经验，让我在 Terrylene 项目中能更好地协调分工、设定里程碑、处理冲突</li>
+<li><b>写作能力</b>：三年的内容写作训练，让我的学术写作更清晰、更有结构感</li>
+<li><b>数据复盘习惯</b>：运营中养成的"用数据说话"习惯，让我对计算结果的分析更系统、更少主观臆断</li>
+<li><b>抗压能力</b>：125 万粉丝意味着任何错误都会被放大，这练就了我在压力下保持冷静的能力</li>
+</ol>
+<blockquote><p>看似不相关的经历，总会在某个时刻串联起来。</p></blockquote>`,
+      en:`<h2 id="skills">Hard Skills Behind Operations</h2>
+<p>A 1.25M-follower account is not about posting randomly. Every post requires consideration: does the topic fit the audience? Is the title engaging? Are images appropriate? Is the posting time during traffic peaks?</p>
+<p>I even applied research data thinking to content operations:</p>
+<ul>
+<li><b>A/B test headlines</b>: Same content with two titles, compare reads and engagement</li>
+<li><b>Analyze propagation paths</b>: Trace a post from publication to viral spread, identify key nodes</li>
+<li><b>Quantify content performance</b>: Build metrics for reads, engagement rate, follower growth, review weekly</li>
+</ul>
+<p>These methods are essentially the same as "controlled variables + data analysis" in research.</p>
+<h2 id="feedback">Feedback to Research</h2>
+<p>The benefit to research was unexpected but real:</p>
+<ol>
+<li><b>Team management</b>: Experience managing 50+ people helped me coordinate division of labor, set milestones, and handle conflicts in the Terrylene project</li>
+<li><b>Writing ability</b>: Three years of content writing training made my academic writing clearer and more structured</li>
+<li><b>Data review habits</b>: The "let data speak" habit from operations makes my analysis of computational results more systematic and less subjective</li>
+<li><b>Stress resilience</b>: 1.25M followers means every mistake is amplified — this trained me to stay calm under pressure</li>
+</ol>
+<blockquote><p>Seemingly unrelated experiences always connect at some point.</p></blockquote>`
+    },
+    refs:[]
+  }
+];
+
+const STORIES = [
+  {
+    id:"why-ai",
+    date:"2026-09",
+    title:{zh:"为什么选择智能投顾？——一个材料学生的跨界思考",en:"Why Robo-Advisory? — A Materials Student's Cross-Disciplinary Reflection"},
+    body:{
+      zh:`<p>这个问题我被问过很多次。一个学材料物理的，为什么会关注智能投顾？</p>
+<h2>最初：并不感兴趣</h2>
+<p>坦白说，一开始我对智能投顾并没有特别的兴趣。在我的认知里，那是金融工程和计算机专业的领域，与材料物理相距甚远。</p>
+<h2>转变：数据与模型的共通之处</h2>
+<p>真正让我改观的，是在做计算材料研究的过程中。我发现，无论是材料结构预测还是投资组合优化，本质上都是在<b>高维空间中寻找最优解</b>——都需要数据驱动的模型、都需要处理不确定性、都需要可解释的决策逻辑。</p>
+<p>我在 Terrylene 项目中搭建的批量计算管线、数据清洗流程、结构分类方法，与量化投研中的数据管线有着惊人的相似性。Python、统计分析、机器学习——这些工具是跨领域通用的。</p>
+<h2>现在：AI 已成为工作的核心</h2>
+<p>如今，AI 已经成为我工作中非常重要的一部分。从科研中的数据处理与结构预测，到对智能投顾等金融科技应用的关注，我越来越相信：<b>跨领域的思维迁移才是这个时代最有价值的能力</b>。</p>
+<p>材料科学教会我如何在复杂的物理世界中建立模型；而 AI 与数据科学教会我如何让模型从数据中学习。两者的结合，正是我想继续探索的方向。</p>
+<blockquote><p>不是我选择了智能投顾，是数据思维把我带到了这里。</p></blockquote>`,
+      en:`<p>I've been asked this many times. Why would a materials physics student care about robo-advisory?</p>
+<h2>At First: Not Particularly Interested</h2>
+<p>Honestly, I wasn't particularly interested in robo-advisory at first. In my mind, that was the domain of financial engineering and CS majors — far removed from materials physics.</p>
+<h2>The Shift: Commonalities of Data and Models</h2>
+<p>What changed my mind was doing computational materials research. I realized that whether it's materials structure prediction or portfolio optimization, both are essentially about <b>finding optimal solutions in high-dimensional spaces</b> — both need data-driven models, both deal with uncertainty, both require interpretable decision logic.</p>
+<p>The batch computation pipeline, data cleaning workflow, and structure classification methods I built in the Terrylene project bear striking resemblance to data pipelines in quantitative investment research. Python, statistical analysis, machine learning — these tools are universally transferable.</p>
+<h2>Now: AI Is Central to My Work</h2>
+<p>Today, AI has become a very important part of my work. From data processing and structure prediction in research, to following fintech applications like robo-advisory, I increasingly believe that <b>cross-disciplinary thinking is the most valuable capability in this era</b>.</p>
+<p>Materials science taught me how to build models in a complex physical world; AI and data science taught me how to make models learn from data. The intersection of the two is exactly where I want to continue exploring.</p>
+<blockquote><p>I didn't choose robo-advisory — data-driven thinking brought me here.</p></blockquote>`
+    }
+  },
+  {
+    id:"from-ji-an",
+    date:"2026-07",
+    title:{zh:"从吉安到沈阳：一个县城学生的 985 之路",en:"From Ji'an to Shenyang: A County Student's Path to a 985 University"},
+    body:{
+      zh:`<p>我出生在江西省吉安市的一个普通家庭。2023 年夏天，我拿着东北大学的录取通知书，第一次坐了 2000 多公里的火车，从南方小城来到东北。</p>
+<h2>高中：在有限资源中找方法</h2>
+<p>县城高中的教育资源与大城市有差距，但这并不意味着没有出路。我很早就意识到，<b>方法比努力更重要</b>——把模糊的"努力感"转化为可量化的"能力值"，用数据复盘自己的学习。</p>
+<p>这种思维方式后来深刻影响了我的科研和工作：做任何事都先想"怎么衡量效果"，而不是"怎么更努力"。</p>
+<h2>大学：打开新世界</h2>
+<p>进入东北大学后，我像海绵一样吸收一切：科研、竞赛、学生工作、社会实践。三年里拿了 8 项国家级和省级奖项，做了两个科研项目，运营了 125 万粉丝的微博账号，去了四川凉山做调研，去了爱尔兰参加暑期学校。</p>
+<p>这些经历看起来分散，但有一条主线：我始终在寻找"用数据和方法解决问题"的场景。</p>
+<h2>家庭：最坚实的后盾</h2>
+<p>我的家庭并不富裕，但父母始终支持我的每一个选择。他们不懂什么是计算材料，什么是 PM7，但他们知道"读书是好事"。这份朴素的支持，是我走到今天最根本的动力。</p>
+<blockquote><p>麻绳专挑细处断，但细处也能长出韧劲。</p></blockquote>`,
+      en:`<p>I was born in an ordinary family in Ji'an, Jiangxi Province. In the summer of 2023, holding my admission letter to Northeastern University, I took my first 2000+ kilometer train ride from a small southern city to Northeast China.</p>
+<h2>High School: Finding Methods in Limited Resources</h2>
+<p>Educational resources in county high schools lag behind big cities, but that doesn't mean there's no way out. I realized early that <b>method matters more than effort</b> — converting vague "feelings of hard work" into quantifiable "ability scores," reviewing my learning with data.</p>
+<p>This mindset later deeply influenced my research and work: for anything, first think "how to measure effectiveness" rather than "how to work harder."</p>
+<h2>University: Opening a New World</h2>
+<p>At Northeastern University, I absorbed everything like a sponge: research, competitions, student leadership, social practice. In three years I won 8 national and provincial awards, did two research projects, ran a 1.25M-follower Weibo account, did field research in Liangshan, Sichuan, and attended a summer school in Ireland.</p>
+<p>These experiences seem scattered, but there's a common thread: I've always sought scenarios where "data and methods solve problems."</p>
+<h2>Family: The Strongest Backing</h2>
+<p>My family is not wealthy, but my parents have always supported every choice I make. They don't know what computational materials is, what PM7 is, but they know "studying is a good thing." This simple support is the most fundamental driving force behind where I am today.</p>
+<blockquote><p>Hemp rope always breaks at the thinnest point — but the thinnest point can also grow resilience.</p></blockquote>`
+    }
+  },
+  {
+    id:"from-490-to-985",
+    date:"2026-09",
+    title:{zh:"从 490 到 985：时间复盘方法论如何塑造我的科研习惯",en:"From 490 to a 985: How My Time-Review Method Shaped the Way I Do Research"},
+    body:{
+      zh:`<figure class="story-figure">
+        <img src="assets/hs-math-awards.jpg" alt="高中数学竞赛与东南地区数学奥林匹克证书（2022）" loading="lazy">
+        <figcaption>高中阶段的数学竞赛与东南地区数学奥林匹克证书（2022 年夏，江西）</figcaption>
+      </figure>
+<p>我是江西吉安永丰人，农村出身。小考全县第一、中考全校第一，听起来像标准学霸剧本，但这篇文章想讲的是<b>方法，而不是结果</b>——因为真正把我从"会考试"带到"会做研究"的，是一套我从高中就开始打磨、现在还在用的复盘方法。</p>
+<h2>高中：在信息差里自己造工具</h2>
+<p>进了省重点火箭班，我才第一次意识到什么叫地域差和信息差：说话带口音、竞赛基础为零、身边是天天玩却考得比我好的天赋型同学。前两年跟着竞赛走，寒暑假几乎不回家；竞赛放榜那次，我才知道自己的名字不在省一名单里。那种挫败感把我推到了一模不到 500 分的低谷。</p>
+<p>真正改变我的不是励志故事，而是一张纸。我开始用一张<b>"时间复盘纸"</b>：每半小时记一次自己在做什么、状态如何、有没有被打断；晚上把这一天的时间轴摊开，对比哪个时段效率最高、哪个任务被高频拖延。八个月，16 本学科笔记、两本厚厚的反思本，每天光时间记录就占满一整页。</p>
+<blockquote><p>"八个月从一模 490 到上岸 985"写在简历上只是一行字，背后是 240 天每天一张的时间轴。</p></blockquote>
+<h2>四条我至今在用的方法</h2>
+<ul>
+<li><b>高频记录</b>：不低于每半小时一次，写在时间轴上，而不是脑子里——大脑擅长做事，不擅长记账。</li>
+<li><b>AB 复盘</b>：同一类任务在不同时段、不同环境下的效果拉出来对比，用数据找最优方案，而不是靠感觉。</li>
+<li><b>十分钟闭环</b>：把大任务切成"至少能在一个 10 分钟里完成一个闭环"的小块，闭环本身就是正反馈。</li>
+<li><b>早起两小时</b>：在别人起床之前先干成一件最难的事，整天的状态就被锚定了。</li>
+</ul>
+<h2>把方法论搬到科研上</h2>
+<p>进了东北大学，这套方法没有丢，只是换了对象。做 Terrylene-O₂ 项目时，我面对的是 160 个初始构型、5,554 个 MOPAC 输出文件、179 个优化结构。如果靠"一个个打开看"，两个学期也看不完。</p>
+<p>我把高中那套"记录—对比—找规律"原样搬过来：用 Python 批量解析输出、提取能量、做 Kabsch 结构对齐；用 SHA256 给每个文件打版本指纹，任何一步改动都能追溯到谁、什么时候、为什么——这本质上就是<b>科研版的时间复盘纸</b>。从半小时一次，变成一个构型一次。</p>
+<h2>为什么这件事对 PhD 重要</h2>
+<p>我越来越相信，科研和备考共享同一套底层能力：<b>把模糊的大问题拆成可执行的小闭环，用数据而不是情绪判断下一步，长期稳定地推进</b>。我的数学竞赛成绩从高中的 8 分走到大学的省一，不是因为突然变聪明了，是因为那套时间轴上的记录和复盘被重复了几千次。</p>
+<p>如果说高中那张纸帮我考上了 985，那么现在，我希望它能帮我把一个本科生的计算项目，做到能成为 PhD 申请时真正拿得出手的工作。</p>
+<blockquote><p>人生是一场漫长的自证预言——你愿意为什么样的系统付出时间，你就会成为什么样的人。</p></blockquote>`,
+      en:`<figure class="story-figure">
+        <img src="assets/hs-math-awards.jpg" alt="High-school math olympiad certificates (2022)" loading="lazy">
+        <figcaption>High-school math competition and East China Mathematical Olympiad certificates (Summer 2022, Jiangxi)</figcaption>
+      </figure>
+<p>I grew up in a rural village in Yongfeng, Ji'an, Jiangxi. Top of the county in primary-school graduation, top of the school in the high-school entrance exam — on paper a straight-A track. But what I actually want to write about is <b>method, not results</b>, because the thing that moved me from "good at exams" to "capable of doing research" is a review system I've been polishing since high school.</p>
+<h2>High School: Building My Own Tools Against an Information Gap</h2>
+<p>Entering the city's top honors class, I first felt what regional and informational gaps actually look like: accented Mandarin, zero olympiad background, peers who scored higher while playing games. I followed the olympiad track for two years, spending almost every winter and summer on campus; when the results came out, I learned my name wasn't on the provincial first-prize list. That frustration dropped me to under 500 in the first mock exam.</p>
+<p>What changed me wasn't motivation — it was a piece of paper. I started keeping a <b>"time-review sheet"</b>: every half hour, logging what I was doing, my state, interruptions. At night I'd lay the day's timeline flat and compare which slots were most productive, which tasks were chronically delayed. Eight months, 16 subject notebooks, two thick reflection journals — just the time log filled an entire page each day.</p>
+<blockquote><p>"From 490 in the first mock to a 985 in eight months" is one line on a CV. Behind it are 240 days of timelines.</p></blockquote>
+<h2>Four Methods I Still Use</h2>
+<ul>
+<li><b>High-frequency logging</b>: at least every 30 minutes, on a timeline — the brain is good at working, bad at bookkeeping.</li>
+<li><b>A/B review</b>: compare the same task across slots and contexts; find the optimal setup by data, not feeling.</li>
+<li><b>Ten-minute closed loops</b>: slice big tasks so that a single 10-minute block can complete one loop — the loop itself is the reward.</li>
+<li><b>Two hours before everyone wakes</b>: finish the hardest task before others get up; that anchors the whole day.</li>
+</ul>
+<h2>Porting the Method to Research</h2>
+<p>At Northeastern University, the method stayed — only the target changed. In the Terrylene-O₂ project I faced 160 initial configurations, 5,554 MOPAC output files, 179 optimized structures. Opening them one by one would have eaten two semesters.</p>
+<p>I reused the same "log — compare — find the rule" loop: Python scripts to batch-parse outputs and extract energies, Kabsch alignment, SHA256 versioning so every change is traceable to who/when/why. It's literally a <b>research-grade time-review sheet</b>, scaled from 30-minute ticks to one tick per configuration.</p>
+<h2>Why This Matters for a PhD</h2>
+<p>I increasingly believe that research and exam prep share the same underlying loop: <b>decompose a fuzzy big problem into small executable closed loops, let data (not mood) decide the next step, and stay steady over the long run</b>. My math contest score went from 8 in high school to provincial first prize in college not because I suddenly got smarter, but because the logging and reviewing on that timeline were repeated thousands of times.</p>
+<p>If that paper got me into a 985, I now want the same discipline to carry my undergraduate computational work into something genuinely worth showing a PhD committee.</p>
+<blockquote><p>Life is a long self-fulfilling prophecy — you become the system you are willing to spend time on.</p></blockquote>`
+    }
+  }
+
+];
+
+const FAQ = [
+  {
+    q:{zh:"你是谁？",en:"Who are you?"},
+    a:{zh:`<p>我是刘东雄（Dongxiong Liu），2005 年生于江西吉安。东北大学材料物理专业本科生（2023-2027），目前在新加坡国立大学重庆研究院（NUSRI-CQ）进行 3+1 项目的大四学年。</p><p>研究方向是计算材料科学，具体做 Terrylene-O₂ 体系的半经验量子化学系统筛选。业余时间运营东北大学官方微博（125 万粉丝），是团队副主席。</p>`,
+       en:`<p>I'm Dongxiong Liu, born in 2005 in Ji'an, Jiangxi. Undergraduate in Materials Physics at Northeastern University (2023-2027), currently in my senior year at NUS Research Institute Chongqing (NUSRI-CQ) through the 3+1 program.</p><p>My research is in computational materials science, specifically semi-empirical quantum chemistry screening of Terrylene-O₂ systems. Outside research, I'm Vice Chair of Northeastern University's official Weibo operations team (1.25M followers).</p>`}
+  },
+  {
+    q:{zh:"这个网站是做什么的？",en:"What is this site for?"},
+    a:{zh:`<p>这是我的个人学术主页，记录研究笔记、学习感悟与个人故事——一个面向 PhD 申请的公开学术档案。</p><p>与社交媒体不同，这里的内容是经过深思的、可追溯的、会持续更新的。我希望它既能展示我的学术能力，也能记录一个本科生的成长轨迹。</p>`,
+       en:`<p>This is my personal academic blog, inspired by Lilian Weng's Lil'Log. I document research notes, learning reflections, and personal stories here — essentially a public learning journal.</p><p>Unlike social media, the content here is thoughtful, traceable, and continuously updated. I hope it showcases my academic ability while recording an undergraduate's growth trajectory.</p>`}
+  },
+  {
+    q:{zh:"为什么叫 DX3906？",en:"Why DX3906?"},
+    a:{zh:`<p>DX3906 是《三体》中一颗恒星的编号，也是我的个人品牌标识。"DX" 是"东雄"的拼音首字母，3906 是恒星编号。</p><p>我喜欢这个意象：一颗遥远但稳定燃烧的恒星，默默发出自己的光。GitHub 账号 Dongxiong67 中的 67 则来自我的生日（7月）。</p>`,
+       en:`<p>DX3906 is a star designation from "The Three-Body Problem," and also my personal brand identifier. "DX" are the pinyin initials of "Dongxiong," and 3906 is the star number.</p><p>I like the imagery: a distant but steadily burning star, quietly emitting its own light. The 67 in my GitHub handle Dongxiong67 comes from my birth month (July).</p>`}
+  },
+  {
+    q:{zh:"你的研究具体在做什么？",en:"What exactly is your research about?"},
+    a:{zh:`<p>目前主要做 Terrylene（三萘嵌苯）-O₂ 体系的计算筛选。Terrylene 是一种有优异光电性质的多环芳烃，我们用 PM7 半经验方法系统筛选 O₂ 在其骨架上的所有吸附构型，找到能量最低的结构盆地，并分析其振动光谱和电子光谱。</p><p>已完成 179 个结构优化、138 模振动频率计算、65 个结构盆地分类。这是一个本科生能接触到的最接近"真实科研"的项目——从问题提出、方法选择、批量计算到数据分析，全流程自主完成。</p>`,
+       en:`<p>Currently working on computational screening of Terrylene-O₂ systems. Terrylene is a polycyclic aromatic hydrocarbon with excellent optoelectronic properties. We use PM7 semi-empirical methods to systematically screen all O₂ adsorption configurations on its skeleton, find the lowest-energy structural basins, and analyze vibrational and electronic spectra.</p><p>Completed: 179 structure optimizations, 138-mode vibrational frequencies, 65 structural basins classified. This is as close to "real research" as an undergrad can get — from problem formulation, method selection, batch computation to data analysis, done independently.</p>`}
+  },
+  {
+    q:{zh:"一个材料学生为什么关注 AI 和金融科技？",en:"Why does a materials student care about AI and fintech?"},
+    a:{zh:`<p>因为我发现数据驱动的方法论是跨领域通用的。做计算材料时，我处理 5,554 个输出文件的方式，和量化分析师处理金融数据的方式本质上是一样的——批量解析、特征提取、统计分析、可视化。</p><p>AI 是工具，不是领域。掌握了数据思维和编程能力，就能在不同领域之间迁移。我对智能投顾的关注，正是这种迁移思维的体现。</p>`,
+       en:`<p>Because I discovered that data-driven methodology is universally transferable. In computational materials, the way I process 5,554 output files is essentially the same as how quants process financial data — batch parsing, feature extraction, statistical analysis, visualization.</p><p>AI is a tool, not a field. With data thinking and coding ability, you can migrate across domains. My interest in robo-advisory is exactly this migration thinking in action.</p>`}
+  },
+  {
+    q:{zh:"怎么联系你？",en:"How can I contact you?"},
+    a:{zh:`<p>邮箱：liudongxiong1@gmail.com（学术联系优先）或 2443550272@qq.com</p><p>GitHub：github.com/Dongxiong67</p><p>欢迎交流计算材料、AI for Science、或任何有趣的想法。</p>`,
+       en:`<p>Email: liudongxiong1@gmail.com (academic) or 2443550272@qq.com</p><p>GitHub: github.com/Dongxiong67</p><p>Happy to discuss computational materials, AI for Science, or any interesting ideas.</p>`}
+  }
+];
+
+let currentLang = localStorage.getItem('dx3906-lang') || 'zh';
+let currentPage = 'home';
+let currentPost = null;
+
+function toggleTheme(){
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('dx3906-theme', next);
+  updateThemeIcons();
+}
+function updateThemeIcons(){
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.querySelector('.sun').style.display = dark ? 'none' : 'block';
+  document.querySelector('.moon').style.display = dark ? 'block' : 'none';
+}
+const savedTheme = localStorage.getItem('dx3906-theme');
+if(savedTheme){ document.documentElement.setAttribute('data-theme', savedTheme); }
+
+function toggleLang(){
+  currentLang = currentLang === 'zh' ? 'en' : 'zh';
+  localStorage.setItem('dx3906-lang', currentLang);
+  document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+  document.getElementById('langBtn').textContent = currentLang === 'zh' ? 'EN' : '中';
+  render();
+}
+function navigate(page, postId=null){
+  currentPage = page;
+  currentPost = postId;
+  if(postId){ history.replaceState(null,'','#'+page+'/'+postId); }
+  else{ history.replaceState(null,'','#'+page); }
+  render();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function parseHash(){
+  const h = location.hash.slice(1);
+  if(!h) return {page:'home',post:null};
+  const parts = h.split('/');
+  const valid = ['home','notes','research','cv','stories','faq'];
+  if(valid.includes(parts[0])) return {page:parts[0], post:parts[1]||null};
+  return {page:'home',post:null};
+}
+window.addEventListener('hashchange',()=>{
+  const {page,post} = parseHash();
+  currentPage = page; currentPost = post;
+  render(); window.scrollTo({top:0,behavior:'instant'});
+});
+function t(k){ return I18N[currentLang][k] || k; }
+function fmtDate(d){
+  if(currentLang==='zh') return d.replace(/-/g,'.');
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+}
+
+function render(){
+  document.querySelectorAll('.nav-links a').forEach(a=>{
+    a.classList.toggle('active', a.getAttribute('href') === '#'+currentPage);
+  });
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  document.getElementById('app').innerHTML = renderPage();
+}
+
+function renderPage(){
+  switch(currentPage){
+    case 'research': return renderResearch();
+    case 'notes': return currentPost ? renderPostDetail() : renderNotesList();
+    case 'cv': return renderCV();
+    case 'stories': return currentPost ? renderStoryDetail() : renderStoriesList();
+    case 'faq': return renderFAQ();
+    default: return renderHome();
+  }
+}
+
+function renderHome(){
+  const latest = POSTS.slice(0,3);
+  const postsHtml = latest.map(p=>`
+    <article class="post-item">
+      ${covHtml(p.id)}
+      <h2><a href="#notes/${p.id}" onclick="navigate('notes','${p.id}')">${p.title[currentLang]}</a></h2>
+      <div class="post-meta">
+        <span>Date: ${fmtDate(p.date)}</span>
+        <span>${p.readTime} ${t('home.minRead')}</span>
+        <span class="tag">${p.tag[currentLang]}</span>
+      </div>
+      <div class="post-excerpt">${p.excerpt[currentLang]}</div>
+      <a class="read-more" href="#notes/${p.id}" onclick="navigate('notes','${p.id}')">${t('home.readMore')}</a>
+    </article>`).join('');
+  return `
+  <div class="page active">
+    <section class="hero-new container">
+      <div class="hero-left">
+        <div class="hero-portrait-row">
+          <img src="assets/profile.jpg" class="hero-portrait" alt="Dongxiong Liu">
+          <div class="hero-titles">
+            <h1>刘东雄 <span class="hero-en">Dongxiong Liu</span></h1>
+            <p class="hero-role">B.Sc. Candidate in Materials Physics</p>
+            <p class="hero-org">Northeastern University · NUSRI-CQ 3+1 Program</p>
+            <div class="hero-logos">
+              <img src="assets/neu-logo.png" alt="NEU" class="school-logo">
+              <img src="assets/nus-logo.png" alt="NUS" class="school-logo">
+            </div>
+          </div>
+        </div>
+        <p class="hero-bio">我是<b>刘东雄</b>，东北大学材料物理本科生，现于 NUSRI-CQ 参与 3+1 项目。研究方向是<b>计算材料科学 × 机器学习 × AI for Science</b>——用 PM7 半经验方法与 Python 工作流，系统枚举 Terrylene-O₂ 体系的 <b>179 个优化构型、65 个结构盆地</b>，并探索 ML 加速构型筛选。业余喜欢阅读、捣鼓 AI 工具，长期志愿返乡分享学习方法；相信跨领域的经历会相互滋养。</p>
+        <div class="meta-line">
+          <span>NEU · NUSRI-CQ</span>
+          <a href="https://github.com/Dongxiong67" target="_blank" rel="noopener">GitHub</a>
+          <a href="mailto:liudongxiong1@gmail.com">Email</a>
+        </div>
+      </div>
+      <figure class="hero-figure">
+        <img src="assets/mopac-summary.png" class="hero-mol-img" alt="MOPAC computational data overview">
+        <figcaption>Terrylene-O₂ computational landscape: 179 optimized structures across 65 basins</figcaption>
+      </figure>
+    </section>
+    <section class="post-list-section container">
+      
+    <section class="recent-updates container">
+      <div class="section-label">${currentLang==='zh'?'近况':'Recent Updates'}</div>
+      <div class="recent-grid">
+        <figure class="research-figure" style="margin:0">
+          <img src="assets/tcd-2026-01.jpg" alt="TCD summer school">
+          <figcaption>2026.08 · Trinity College Dublin 访学（CRANN/AMBER、Long Room）</figcaption>
+        </figure>
+        <figure class="research-figure" style="margin:0">
+          <img src="assets/school-2024-02.jpg" alt="Returning to high school">
+          <figcaption>2024.02 · 回到永丰中学，作为优秀大学生代表分享时间复盘方法论</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="section-label">${t('home.recent')}</div>
+      ${postsHtml}
+    </section>
+  </div>`;
+}
+
+function renderNotesList(){
+  const html = POSTS.map(p=>`
+    <article class="post-item">
+      ${covHtml(p.id)}
+      <h2><a href="#notes/${p.id}" onclick="navigate('notes','${p.id}')">${p.title[currentLang]}</a></h2>
+      <div class="post-meta">
+        <span>Date: ${fmtDate(p.date)}</span>
+        <span>${p.readTime} ${t('home.minRead')}</span>
+        <span class="tag">${p.tag[currentLang]}</span>
+      </div>
+      <div class="post-excerpt">${p.excerpt[currentLang]}</div>
+      <a class="read-more" href="#notes/${p.id}" onclick="navigate('notes','${p.id}')">${t('home.readMore')}</a>
+    </article>`).join('');
+  return `
+  <div class="page active">
+    <section class="page-section container">
+      <h1>${t('notes.title')}</h1>
+      <p class="page-desc">${t('notes.desc')}</p>
+      ${html}
+    </section>
+  </div>`;
+}
+
+function renderPostDetail(){
+  const p = POSTS.find(x=>x.id===currentPost);
+  if(!p) return renderNotesList();
+  const tocHtml = p.toc ? `
+    <div class="toc">
+      <div class="toc-title">${t('toc.title')}</div>
+      <ul>${p.toc.map(item=>`<li><a href="#${item.id}">${item[currentLang]}</a></li>`).join('')}</ul>
+    </div>` : '';
+  const refsHtml = (p.refs && p.refs.length>0) ? `
+    <div class="references">
+      <h3>${t('refs.title')}</h3>
+      <ol>${p.refs.map(r=>`<li>${r[currentLang]}</li>`).join('')}</ol>
+    </div>` : '';
+  return `
+  <div class="page active">
+    <article class="post-detail container">
+      <a class="back-link" onclick="navigate('notes')">${t('back')}</a>
+      <h1>${p.title[currentLang]}</h1>
+      <div class="post-meta">
+        <span>Date: ${fmtDate(p.date)}</span>
+        <span>${p.readTime} ${t('home.minRead')}</span>
+        <span class="tag">${p.tag[currentLang]}</span>
+      </div>
+      ${p.id==='terrylene-workflow' ? `<div class="post-hero">${COVER_SVG.mol.replace('viewBox="0 0 200 100"','viewBox="0 0 400 200"')}</div>` : ''}
+      ${tocHtml}
+      <div class="post-body">${p.body[currentLang]}</div>
+      ${refsHtml}
+    </article>
+  </div>`;
+}
+
+function renderResearch(){
+  return `
+  <div class="page active">
+    <section class="page-section container">
+      <h1>${t('research.title')}</h1>
+      <p class="page-desc">${t('research.desc')}</p>
+      <h2>${currentLang==='zh'?'进行中':'Ongoing'}</h2>
+      <div class="cv-item">
+        <div class="cv-date">2024.09 — Present</div>
+        <h3>${currentLang==='zh'?'基于 MOPAC 的三萘嵌苯双氧吸附模拟计算（队长）':'Systematic Computational Screening of Terrylene-O₂ (Team Leader)'}</h3>
+        <div class="cv-sub">${currentLang==='zh'?'半经验量子化学 · 计算材料 · PM7':'Semi-empirical QC · Computational Materials · PM7'}</div>
+        <p>${currentLang==='zh'
+          ?'以 C₃₀H₁₆-O₂ 为模型体系，从 <b>75 个位点（30 顶位 + 37 桥位 + 8 环心）</b>枚举 736 个对称轨道，构建 <b>179 个经 PM7 优化的完整构型</b>，聚类为 <b>65 个能量盆地</b>；完成 138 模频率与 INDO/CIS12/CI16 吸收光谱（83 例 CI16）。独立搭建 Python 批处理管线、Kabsch 结构对齐与 SHA256 版本化质量控制；并启动 <b>ML-MOPAC</b> 子项目，用机器学习加速能量排序与光谱预测。'
+          :'Starting from 75 adsorption sites (30 top / 37 bridge / 8 hollow) spanning 736 symmetry orbits, built a database of <b>179 PM7-optimized C₃₀H₁₆-O₂ structures</b> clustered into <b>65 energy basins</b>; completed 138-mode frequencies and INDO/CIS12/CI16 absorption spectra (83 CI16 cases). Built Python batch pipelines, Kabsch alignment, and SHA256 versioned QC; launched <b>ML-MOPAC</b> to accelerate energy ranking and spectral prediction via machine learning.'}</p>
+      </div>
+      <figure class="research-figure">
+        <img src="assets/mopac-energy-ranking.png" alt="Energy ranking across 179 structures">
+        <figcaption>179 个构型的相对能量排序与盆地聚类（PM7 占据本征值求和口径）</figcaption>
+      </figure>
+      <h2>${currentLang==='zh'?'已完成':'Completed'}</h2>
+      <div class="cv-item">
+        <div class="cv-date">2023.11 — 2025.03</div>
+        <h3>${currentLang==='zh'?'药物晶体 1-甲基乙内酰脲压力诱导同质多晶转变（队员）':'Pressure-Induced Polymorphism of 1-Methylhydantoin (Member)'}</h3>
+        <div class="cv-sub">${currentLang==='zh'?'高压实验 · XRD 分析 · 材料相变':'High-pressure experiment · XRD analysis · Phase transition'}</div>
+        <p>${currentLang==='zh'
+          ?'参与药物晶体压力诱导多晶型转变机制研究，负责高压实验数据规范采集、Origin 整理与 XRD 图谱分析。结合材料物理相变理论协助课题报告撰写，项目以良好等级结题。'
+          :'Participated in pressure-induced polymorphism study. Responsible for high-pressure data collection, Origin processing, XRD analysis. Assisted report writing; project concluded with "Good" rating.'}</p>
+      </div>
+      <div class="cv-item">
+        <div class="cv-date">Spring 2026</div>
+        <h3>${currentLang==='zh'?'教育文档多模态提示引导视觉识别（队长）':'Multimodal Prompt-Guided Visual Recognition for Educational Documents (Team Lead)'}</h3>
+        <div class="cv-sub">${currentLang==='zh'?'课程项目 · OCR · 视觉语言模型':'Course Project · OCR · Vision-Language'}</div>
+        <p>${currentLang==='zh'
+          ?'带领团队对比 OCR 与视觉语言模型在教育文档中识别真实学习证据的效果，设计五模块管线：多模态布局识别、特征映射、结构化提示、合规检查、用户反馈分析。'
+          :'Led comparison of OCR vs vision-language models for recognizing genuine learning evidence in educational documents. Designed a five-module pipeline: layout recognition, feature mapping, structured prompting, compliance checking, feedback analysis.'}</p>
+      </div>
+      <h2>${currentLang==='zh'?'国际学术经历':'International Experience'}</h2>
+      <div class="cv-item">
+        <div class="cv-date">Aug 16 — 27, 2026</div>
+        <h3>STAM Summer School · Trinity College Dublin (QS #75), Ireland</h3>
+        <div class="cv-sub">${currentLang==='zh'?'材料学院「知行海外」项目 · 9 人团 + 1 名教师':'MSE "Knowledge-in-Action" Program · 9 students + 1 faculty'}</div>
+        <p>${currentLang==='zh'
+          ?'在 TCD 完成为期两周的全英文材料前沿训练：<b>科技论文英文写作、材料制备技术、力学性能测试、表征技术、先进控制工程</b>五大模块；聆听非传统金属 3D 打印、金属增材制造在换热器中的应用、钛合金增材制造等系列学术报告。'
+          :'Two-week English-medium frontier training at TCD: five modules in <b>scientific writing, materials preparation, mechanical testing, characterization, and advanced process control</b>; lectures on non-conventional metal 3D printing, additive manufacturing for heat exchangers, and titanium-alloy AM.'}</p>
+        <p>${currentLang==='zh'
+          ?'实地走访 <b>CRANN</b> 与 <b>AMBER</b> 两个 SFI 研究中心、微纳制造实验室；赴科克大学（UCC）交流柔性电子与生物相容材料，聆听东北大学校友郝广波教授关于柔性电子与柔性机器人的报告。在 TCD 老图书馆长厅（Long Room, 1732, 20 米橡木书架、20 万册古籍）感受学术传承。'
+          :'Visited <b>CRANN</b> and <b>AMBER</b> SFI research centres and micro/nano fabrication labs; traveled to University College Cork for flexible electronics & biomaterials, and heard an alumni lecture by Prof. Hao Guangbo (NEU) on flexible electronics and soft robots. Experienced the Long Room at TCD (1732, 20m oak arches, 200k rare volumes).'}</p>
+        <figure class="research-figure">
+          <img src="assets/tcd-2026-01.jpg" alt="TCD summer school collage">
+          <figcaption>TCD 访学纪实：校园、实验室、课堂与合影（2026.08）</figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>`;
+}
+
+function renderCV(){
+  const awards = [
+    {year:"2025.12",zh:"第17届全国大学生数学竞赛（非数学A类）辽宁省一等奖",en:"Chinese Mathematics Competition — Liaoning 1st Prize",level:"Prov."},
+    {year:"2025.11",zh:"第34届全国大学生数学建模竞赛 省级三等奖",en:"Mathematical Contest in Modeling — Provincial 3rd Prize",level:"Prov."},
+    {year:"2025.09",zh:"第12届辽宁省大学生创新年会 学术交流项目二等奖",en:"Liaoning Innovation Annual Conf. — Provincial 2nd Prize",level:"Prov."},
+    {year:"2025.08",zh:"第27届中国机器人及人工智能大赛全国总决赛 三等奖",en:"China Robotics & AI Competition — National 3rd Prize",level:"Nat."},
+    {year:"2025.07",zh:"第13届NCDA未来设计师·全国高校数字艺术设计大赛 全国三等奖",en:"NCDA Future Designer Competition — National 3rd Prize",level:"Nat."},
+    {year:"2025.06",zh:"第15届周培源全国大学生力学竞赛（个人赛）全国优秀奖",en:"Zhou Peiyuan Mechanics Competition — National Honorable Mention",level:"Nat."},
+    {year:"2025.06",zh:"第16届蓝桥杯视觉艺术设计赛 省三等奖（AirAngel 儿童哮喘管理）",en:"Lanqiao Cup Visual Design — Provincial 3rd Prize",level:"Prov."},
+    {year:"2025.04",zh:"第28届全国大学生英语竞赛（NECCS）全国三等奖",en:"National English Competition for College Students — National 3rd Prize",level:"Nat."},
+    {year:"2025.04",zh:"国家级大创项目（省级）药物晶体压力诱导同质多晶转变 良好结题",en:"National SRTP Project (Provincial) — Graduated “Good”",level:"Prov."},
+    {year:"2025.02",zh:"中国教育国际交流研修学院「新青年全球胜任力人才培养计划」结业",en:"Youth Global Competence Program — Certificate of Completion",level:"Nat."},
+    {year:"2024.12",zh:"第16届全国大学生数学竞赛（非数学A类）辽宁省二等奖",en:"Chinese Mathematics Competition — Liaoning 2nd Prize",level:"Prov."},
+    {year:"2024.12",zh:"东北大学优秀团干部（材料科学与工程学院）",en:"Outstanding Youth Cadre, NEU",level:"Univ."},
+    {year:"2024.10",zh:"国家励志奖学金（2023–2024 学年）",en:"National Encouragement Scholarship 2023–2024",level:"Univ."},
+    {year:"2024.10",zh:"东北大学优秀学生三等奖学金（2023–2024 学年）",en:"NEU Outstanding Student Scholarship (3rd tier)",level:"Univ."},
+    {year:"2023.12",zh:"第15届全国大学生数学竞赛（非数学A类）辽宁省三等奖",en:"Chinese Mathematics Competition — Liaoning 3rd Prize",level:"Prov."},
+  ];
+  const awardHtml = awards.map(a=>`
+    <div class="award-row">
+      <span class="award-year">${a.year}</span>
+      <span class="award-name">${currentLang==='zh'?a.zh:a.en}</span>
+      <span class="award-level">${a.level}</span>
+    </div>`).join('');
+  return `
+  <div class="page active">
+    <section class="page-section container">
+      <h1>${t('cv.title')}</h1>
+      <p class="page-desc">${t('cv.desc')}</p>
+      <h2>${t('cv.education')}</h2>
+      <div class="cv-item">
+        <div class="cv-date">2026.08 — 2027.06</div>
+        <h3>${currentLang==='zh'?'新加坡国立大学重庆研究院（NUSRI-CQ）':'NUS Research Institute, Chongqing (NUSRI-CQ)'}</h3>
+        <div class="cv-sub">${currentLang==='zh'?'MSE 3+1 项目 · 计算材料方向':'MSE 3+1 Programme · Computational Materials'}</div>
+      </div>
+      <div class="cv-item">
+        <div class="cv-date">2023.08 — 2027.06</div>
+        <h3>${currentLang==='zh'?'东北大学（985）· 材料物理 · 学士':'Northeastern University (985) · B.S. Materials Physics'}</h3>
+        <div class="cv-sub">GPA 3.68/5.0 · ${currentLang==='zh'?'算术均分 87.99':'Avg 87.82/100'} · CET-6 503</div>
+        <p>${currentLang==='zh'?'核心课程：现代材料制备技术(97)、固液与纳米粒子(96)、线性代数(95)、计算机在材料科学应用(95)、材料组织结构与成分分析(95)、固体物理(89)':'Selected coursework: Modern Materials Preparation (97), Clusters & Nanoparticles (96), Linear Algebra (95), Computers in Materials Science (95), Microstructure & Composition Analysis (95), Solid State Physics (89)'}</p>
+      </div>
+      <h2>${t('cv.research')}</h2>
+      <div class="cv-item">
+        <div class="cv-date">2024.09 — Present</div>
+        <h3>${currentLang==='zh'?'Terrylene-O₂ 系统计算筛选（队长）':'Terrylene-O₂ Systematic Screening (Team Leader)'}</h3>
+        <p>${currentLang==='zh'?'160 构型 · PM7 优化 · 138 模振动频率 · SHA256 质量控制 · 65 结构盆地 · 5,554 输出文件':'160 configs · PM7 optimization · 138-mode frequencies · SHA256 QC · 65 basins · 5,554 output files'}</p>
+      </div>
+      <div class="cv-item">
+        <div class="cv-date">2023.11 — 2025.03</div>
+        <h3>${currentLang==='zh'?'药物晶体压力诱导多晶型转变（队员）':'Drug Crystal Pressure-Induced Polymorphism (Member)'}</h3>
+        <p>${currentLang==='zh'?'高压实验 · XRD 分析 · 良好等级结题':'High-pressure experiment · XRD analysis · Graduated "Good"'}</p>
+      </div>
+      <h2>${t('cv.awards')}</h2>
+      ${awardHtml}
+      <h2>${t('cv.activities')}</h2>
+      <div class="cv-item">
+        <div class="cv-date">2023.09 — Present</div>
+        <h3>${currentLang==='zh'?'东北大学官方微博运营团队 副主席':'Vice Chair, Official Weibo Operations Team, NEU'}</h3>
+        <p>${currentLang==='zh'?'125 万粉丝账号日常运营 · 50 余人学生媒体团队管理 · 内容策划与数据复盘':'Daily operations of 1.25M-follower account · Management of 50+ member team · Content strategy & data review'}</p>
+      </div>
+      <div class="cv-item">
+        <div class="cv-date">2024.07 — 2024.08</div>
+        <h3>${currentLang==='zh'?'四川凉山社会实践与实地调研':'Social Practice & Field Research, Liangshan, Sichuan'}</h3>
+        <p>${currentLang==='zh'?'跨越 2000 公里，走访 5 个村镇，教育帮扶与情况走访':'Crossed 2000km, visited 5 villages/towns, education outreach and field visits'}</p>
+      </div>
+      <div class="cv-item">
+        <div class="cv-date">2023.09 — 2026.02</div>
+        <h3>${currentLang==='zh'?'江西吉安"庐陵英才"返家乡社会实践':'"Luling Talents" Hometown Practice, Ji\'an, Jiangxi'}</h3>
+        <p>${currentLang==='zh'?'连续 3 年 · 6 场方法分享 · 志愿填报指导 · 公众号运营':'3 consecutive years · 6 method-sharing sessions · College application guidance · WeChat operations'}</p>
+      </div>
+      <h2>${currentLang==='zh'?'媒体报道与写作':'Featured in Media & Writing'}</h2>
+      
+        <h3 style="margin-top:32px">获奖证书</h3>
+        <div class="photo-grid">
+          <img src="assets/award-02.jpg" alt="全国大学生数学竞赛辽宁省一等奖" loading="lazy">
+          <img src="assets/award-05.jpg" alt="机器人及AI大赛全国三等奖" loading="lazy">
+          <img src="assets/award-08.jpg" alt="周培源力学竞赛全国优秀奖" loading="lazy">
+          <img src="assets/award-13.jpg" alt="国家励志奖学金" loading="lazy">
+          <img src="assets/award-16.jpg" alt="NCDA未来设计师大赛全国三等奖" loading="lazy">
+          <img src="assets/hs-math-awards.jpg" alt="高中时期数学竞赛奖状" loading="lazy">
+        </div>
+        <p class="photo-caption">本科主要竞赛与奖学金证书（2023–2025）</p>
+        
+        <div class="media-grid">
+        <a class="media-card" href="https://mp.weixin.qq.com/s/LL0h6ByeW0vMxJ4chubXvQ" target="_blank" rel="noopener">
+          <div class="media-tag">${currentLang==='zh'?'官方报道':'Official Coverage'}</div>
+          <div class="media-title">${currentLang==='zh'?'材聚都柏林，料见新视界——材料学院赴 TCD 交流夏令营圆满收官':'Materials in Dublin, Materials for the Future — NEU MSE Summer School at TCD'}</div>
+          <div class="media-meta">东大国际处 · 2026.09</div>
+          <p>${currentLang==='zh'?'东北大学国际处官方公众号对本次爱尔兰访学的整版报道，含本人感言。':'Official NEU International Office feature on the Ireland summer school, including my reflection.'}</p>
+          <span class="media-link">${currentLang==='zh'?'阅读原文 →':'Read original →'}</span>
+        </a>
+        <a class="media-card" href="https://mp.weixin.qq.com/s/Lqst7Uh_9JedgMd-rP7Z1w" target="_blank" rel="noopener">
+          <div class="media-tag">${currentLang==='zh'?'返校分享':'Outreach'}</div>
+          <div class="media-title">${currentLang==='zh'?'永丰中学优秀大学生返校宣讲活动顺利举行':'X-Founder Sharing Day at Yongfeng High School'}</div>
+          <div class="media-meta">永丰新青年 · 2024.02</div>
+          <p>${currentLang==='zh'?'作为东北大学优秀学生代表，回到家乡母校给高三学弟学妹分享备考方法论。':'As a NEU student representative, returned to my hometown high school to share study methodology with seniors.'}</p>
+          <span class="media-link">${currentLang==='zh'?'阅读原文 →':'Read original →'}</span>
+        </a>
+        <a class="media-card" href="https://mp.weixin.qq.com/s/PTtcOTz7oFT6b-khTMLMuA" target="_blank" rel="noopener">
+          <div class="media-tag">${currentLang==='zh'?'个人长文':'Long-form Essay'}</div>
+          <div class="media-title">${currentLang==='zh'?'七夕那晚，我写了一封情书，给这个世界':'A Love Letter to the World: My Story from Rural Jiangxi to a 985'}</div>
+          <div class="media-meta">Q的增长轮（个人公众号）· 2024.08</div>
+          <p>${currentLang==='zh'?'两万字个人长文：从农村做题家到 985，记录 8 个月逆袭与可迁移的学习方法。':'A 20k-word personal essay on going from a rural Jiangxi kid to a 985, and the transferable methods behind it.'}</p>
+          <span class="media-link">${currentLang==='zh'?'阅读原文 →':'Read original →'}</span>
+        </a>
+        <a class="media-card" href="https://xhslink.cn/o/2lJB7YyCUCM" target="_blank" rel="noopener">
+          <div class="media-tag">${currentLang==='zh'?'学习思考':'Reflections'}</div>
+          <div class="media-title">${currentLang==='zh'?'用 GPT 练雅思口语的局限性：一份批判性复盘':'Practicing IELTS Speaking with GPT: A Critical Review'}</div>
+          <div class="media-meta">小红书 · 2026.08 · 在爱尔兰</div>
+          <p>${currentLang==='zh'?'在 TCD 期间对 AI 口语陪练工具的批判性思考——框架感、语音反馈与替代方案。':'During TCD: a critical take on AI speaking partners — scaffolding, phonetic feedback, and alternatives.'}</p>
+          <span class="media-link">${currentLang==='zh'?'查看帖子 →':'View post →'}</span>
+        </a>
+      </div>
+    </section>
+  </div>`;
+}
+
+function renderStoriesList(){
+  const SC = {
+    'why-ai': `<div class="story-cover cover-ai">${COVER_SVG.ai}</div>`,
+    'from-490-to-985': `<div class="story-cover cover-journey"><svg viewBox="0 0 200 100" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M30,75 Q70,75 90,55 T150,30" stroke-dasharray="3 3"/><circle cx="30" cy="75" r="4" fill="currentColor" stroke="none"/><circle cx="90" cy="55" r="4" fill="currentColor" stroke="none"/><circle cx="150" cy="30" r="5" fill="currentColor" stroke="none" opacity="0.7"/><path d="M150,30 l8,-2 l-6,-5"/></svg></div>`,
+    '_default': `<div class="story-cover cover-team"><svg viewBox="0 0 200 100" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><circle cx="100" cy="45" r="14"/><path d="M70,85 C70,65 130,65 130,85"/></svg></div>`,
+  };
+  const html = STORIES.map(s=>`
+    <article class="post-item">
+      ${SC[s.id] || SC._default}
+      <h2><a href="#stories/${s.id}" onclick="navigate('stories','${s.id}')">${s.title[currentLang]}</a></h2>
+      <div class="post-meta">
+        <span>Date: ${fmtDate(s.date)}</span>
+        <span class="tag">${currentLang==='zh'?'个人陈述':'Personal Essay'}</span>
+      </div>
+    </article>`).join('');
+  return `
+  <div class="page active">
+    <section class="page-section container">
+      <h1>${t('stories.title')}</h1>
+      <p class="page-desc">${t('stories.desc')}</p>
+      ${html}
+    </section>
+  </div>`;
+}
+
+function renderStoryDetail(){
+  const s = STORIES.find(x=>x.id===currentPost);
+  if(!s) return renderStoriesList();
+  return `
+  <div class="page active">
+    <article class="post-detail container">
+      <a class="back-link" onclick="navigate('stories')">${t('back')}</a>
+      <h1>${s.title[currentLang]}</h1>
+      <div class="post-meta">
+        <span>Date: ${fmtDate(s.date)}</span>
+        <span class="tag">${currentLang==='zh'?'个人陈述':'Personal Essay'}</span>
+      </div>
+      <div class="post-body">${s.body[currentLang]}</div>
+    </article>
+  </div>`;
+}
+
+function renderFAQ(){
+  const html = FAQ.map(f=>`
+    <div class="faq-item">
+      <div class="q">${f.q[currentLang]}</div>
+      <div class="a">${f.a[currentLang]}</div>
+    </div>`).join('');
+  return `
+  <div class="page active">
+    <section class="page-section container">
+      <h1>${t('faq.title')}</h1>
+      <p class="page-desc">${t('faq.desc')}</p>
+      ${html}
+    </section>
+  </div>`;
+}
+
+document.getElementById('langBtn').textContent = currentLang === 'zh' ? 'EN' : '中';
+document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+const initRoute = parseHash();
+currentPage = initRoute.page;
+currentPost = initRoute.post;
+updateThemeIcons();
+render();
+</script>
 </body>
 </html>
